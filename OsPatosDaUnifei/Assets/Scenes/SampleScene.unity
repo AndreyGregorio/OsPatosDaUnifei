@@ -154,7 +154,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -131, y: -480}
+  m_AnchoredPosition: {x: -2, y: -480}
   m_SizeDelta: {x: 65, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &8625988
@@ -368,8 +368,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 1800, y: -480}
-  m_SizeDelta: {x: 400, y: 100}
+  m_AnchoredPosition: {x: 620, y: -480}
+  m_SizeDelta: {x: 137.9497, y: 100}
   m_Pivot: {x: 5, y: 0.5}
 --- !u!114 &104235355
 MonoBehaviour:
@@ -391,7 +391,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 9058130474352158333, guid: bc63a04877c13dacc8e4c7241d6c5ec1, type: 3}
+  m_Sprite: {fileID: -7270515271286398273, guid: 149d30533c0ba5fe7a2c9e81e76f1db2, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -35368,6 +35368,9 @@ MonoBehaviour:
   raioDeRecolhimento: 2.8
   intervaloDeChecagem: 0.12
   permitirRecolherComidaJogada: 1
+  raioDeRecolhimentoJogada: 5.5
+  tempoParaDevolverComidaJogada: 4
+  devolverComidaJogadaSozinha: 1
 --- !u!1 &1661647835
 GameObject:
   m_ObjectHideFlags: 0
@@ -35402,7 +35405,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -131.14038, y: -480}
+  m_AnchoredPosition: {x: -2, y: -480}
   m_SizeDelta: {x: 62.1909, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1661647837
