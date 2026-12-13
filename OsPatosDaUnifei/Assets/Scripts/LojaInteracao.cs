@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class LojaInteracao : MonoBehaviour
 {
@@ -132,6 +133,8 @@ public class LojaInteracao : MonoBehaviour
             return;
         }
 
+        PrepararHudsPadrao();
+
         EstaAberta = true;
         Time.timeScale = 0f;
         painelLoja.SetActive(true);
@@ -150,6 +153,26 @@ public class LojaInteracao : MonoBehaviour
         AtualizarIndicador();
     }
 
+    private void PrepararHudsPadrao()
+    {
+        if (hudsParaEsconder != null && hudsParaEsconder.Length > 0) return;
+
+        var lista = new List<GameObject>();
+
+        AdicionarHud(lista, "TextoObjetivo");
+        AdicionarHud(lista, "TextoTempo");
+
+        for (int i = 1; i <= 3; i++)
+            AdicionarHud(lista, "EstrelaRelogio" + i);
+
+        hudsParaEsconder = lista.ToArray();
+    }
+
+    private static void AdicionarHud(List<GameObject> lista, string nome)
+    {
+        GameObject objeto = GameObject.Find(nome);
+        if (objeto != null) lista.Add(objeto);
+    }
     private void AlternarHUDs(bool visivel)
     {
         if (hudsParaEsconder == null || hudsParaEsconder.Length == 0) return;

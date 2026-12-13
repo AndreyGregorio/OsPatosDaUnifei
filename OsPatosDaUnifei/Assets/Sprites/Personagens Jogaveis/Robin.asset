@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43145ea1f34fd594cb8b298c059a7c23, type: 3}
+  m_Name: Robin
+  m_EditorClassIdentifier: Assembly-CSharp::DadosPersonagem
+  id: robin
+  nome: Robin
+  preco: 1000
+  retrato: {fileID: 4601652820241397072, guid: 4b46de439b9eb3c43b02a72377d9e5e0, type: 3}
+  animatorController: {fileID: 0}

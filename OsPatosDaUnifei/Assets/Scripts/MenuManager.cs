@@ -6,13 +6,12 @@ public class MenuManager : MonoBehaviour
     [Header("Painel do Menu")]
     public GameObject painelMenu;
 
-    private bool jogoIniciado = false;
-    private bool jogoPausado = false;
+    private bool jogoIniciado;
+    private bool jogoPausado;
 
     void Awake()
     {
-        // Se uma sessão anterior ficou pausada (loja/menu), começa limpo.
-        // O Start volta a pausar de propósito se o menu existir.
+        // Limpa pausa que possa ter sobrado de uma sessão anterior.
         Time.timeScale = 1f;
     }
 
@@ -25,17 +24,13 @@ public class MenuManager : MonoBehaviour
             return;
         }
 
-        // Garante que o Canvas do menu esteja ativo e habilitado;
-        // senão o jogo fica pausado com o menu invisível.
-        Canvas canvasMenu = painelMenu.GetComponentInParent<Canvas>();
-        if (canvasMenu != null)
+        Canvas canvas = painelMenu.GetComponentInParent<Canvas>();
+        if (canvas != null)
         {
-            canvasMenu.gameObject.SetActive(true);
-            canvasMenu.enabled = true;
-            // Força o menu a renderizar na frente, mesmo que o Canvas tenha
-            // sido alterado para outro modo/ordem durante a edição da loja.
-            canvasMenu.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasMenu.sortingOrder = 100;
+            canvas.gameObject.SetActive(true);
+            canvas.enabled = true;
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100;
         }
 
         painelMenu.SetActive(true);
@@ -44,30 +39,12 @@ public class MenuManager : MonoBehaviour
 
     void Update()
     {
-        if (!jogoIniciado)
-        {
-            // Fallback: se o menu inicial não estiver visível por qualquer
-            // motivo, as teclas de movimento (ou Enter/Espaço) iniciam o jogo.
-            if (Keyboard.current != null &&
-                (Keyboard.current.wKey.wasPressedThisFrame ||
-                 Keyboard.current.aKey.wasPressedThisFrame ||
-                 Keyboard.current.sKey.wasPressedThisFrame ||
-                 Keyboard.current.dKey.wasPressedThisFrame ||
-                 Keyboard.current.enterKey.wasPressedThisFrame ||
-                 Keyboard.current.spaceKey.wasPressedThisFrame))
-            {
-                JogarOuContinuar();
-            }
+        if (!jogoIniciado || Keyboard.current == null) return;
 
-            return;
-        }
-
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if (jogoPausado)
-                JogarOuContinuar();
-            else
-                Pausar();
+            if (jogoPausado) JogarOuContinuar();
+            else Pausar();
         }
     }
 
@@ -81,8 +58,6 @@ public class MenuManager : MonoBehaviour
 
     public void Pausar()
     {
-        // Sem menu atribuído não dá para pausar: o jogo ficaria parado
-        // sem nenhuma tela para o jogador clicar em continuar.
         if (painelMenu == null) return;
 
         painelMenu.SetActive(true);

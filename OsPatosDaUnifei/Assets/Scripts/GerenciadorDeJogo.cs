@@ -46,7 +46,12 @@ public class GerenciadorDeJogo : MonoBehaviour
         // Se quiser que o gerenciador sobreviva à troca de cenas, descomente:
         // if (transform.parent == null) DontDestroyOnLoad(gameObject);
 
-        moedas = Mathf.Max(0, PlayerPrefs.GetInt(CHAVE_MOEDAS, 0));
+        // Se ainda não existe save, respeita as moedas configuradas no Inspector
+        // (útil para testar a loja) e grava; depois o save passa a mandar.
+        if (PlayerPrefs.HasKey(CHAVE_MOEDAS))
+            moedas = Mathf.Max(0, PlayerPrefs.GetInt(CHAVE_MOEDAS, 0));
+        else
+            SalvarMoedas();
         estrelasTotais = Mathf.Max(0, PlayerPrefs.GetInt(CHAVE_ESTRELAS_TOTAIS, 0));
     }
 
@@ -93,6 +98,20 @@ public class GerenciadorDeJogo : MonoBehaviour
 
         Moedas = ParaInteiroSeguro((long)moedas + quantidade);
         SalvarMoedas();
+    }
+
+    [ContextMenu("Teste: adicionar 1000 moedas")]
+    private void AdicionarMoedasDeTeste()
+    {
+        AdicionarMoedas(1000);
+    }
+
+    [ContextMenu("Teste: salvar moedas do Inspector")]
+    private void SalvarMoedasDoInspector()
+    {
+        Moedas = Mathf.Max(0, moedas);
+        SalvarMoedas();
+        Debug.Log($"GerenciadorDeJogo: moedas do Inspector salvas = {Moedas}");
     }
 
     /// <summary>

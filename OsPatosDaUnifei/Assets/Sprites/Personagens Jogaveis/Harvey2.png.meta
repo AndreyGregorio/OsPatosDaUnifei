@@ -150,12 +150,12 @@ TextureImporter:
       name: Harvey2_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 95
-        width: 16
-        height: 33
+        x: 1
+        y: 96
+        width: 14
+        height: 31
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -172,12 +172,12 @@ TextureImporter:
       name: Harvey2_1
       rect:
         serializedVersion: 2
-        x: 1
-        y: 63
-        width: 14
-        height: 32
+        x: 17
+        y: 96
+        width: 13
+        height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -194,12 +194,12 @@ TextureImporter:
       name: Harvey2_2
       rect:
         serializedVersion: 2
-        x: 16
-        y: 95
-        width: 15
-        height: 32
+        x: 33
+        y: 96
+        width: 14
+        height: 31
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -216,12 +216,12 @@ TextureImporter:
       name: Harvey2_3
       rect:
         serializedVersion: 2
-        x: 32
-        y: 95
-        width: 16
-        height: 33
+        x: 50
+        y: 96
+        width: 13
+        height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -238,12 +238,12 @@ TextureImporter:
       name: Harvey2_4
       rect:
         serializedVersion: 2
-        x: 33
-        y: 63
-        width: 14
-        height: 32
+        x: 2
+        y: 64
+        width: 12
+        height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -260,12 +260,12 @@ TextureImporter:
       name: Harvey2_5
       rect:
         serializedVersion: 2
-        x: 49
-        y: 95
-        width: 15
-        height: 32
+        x: 17
+        y: 64
+        width: 14
+        height: 29
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -282,12 +282,12 @@ TextureImporter:
       name: Harvey2_6
       rect:
         serializedVersion: 2
-        x: 0
-        y: 31
-        width: 16
-        height: 33
+        x: 34
+        y: 64
+        width: 12
+        height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -304,12 +304,12 @@ TextureImporter:
       name: Harvey2_7
       rect:
         serializedVersion: 2
-        x: 16
-        y: 63
-        width: 16
-        height: 31
+        x: 50
+        y: 64
+        width: 13
+        height: 29
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -326,12 +326,12 @@ TextureImporter:
       name: Harvey2_8
       rect:
         serializedVersion: 2
-        x: 17
-        y: 31
+        x: 1
+        y: 32
         width: 14
-        height: 32
+        height: 31
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -348,12 +348,12 @@ TextureImporter:
       name: Harvey2_9
       rect:
         serializedVersion: 2
-        x: 32
-        y: 31
-        width: 16
-        height: 33
+        x: 18
+        y: 32
+        width: 12
+        height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -370,12 +370,12 @@ TextureImporter:
       name: Harvey2_10
       rect:
         serializedVersion: 2
-        x: 49
-        y: 63
-        width: 15
+        x: 33
+        y: 32
+        width: 14
         height: 31
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -392,12 +392,12 @@ TextureImporter:
       name: Harvey2_11
       rect:
         serializedVersion: 2
-        x: 49
-        y: 31
-        width: 14
-        height: 32
+        x: 50
+        y: 32
+        width: 12
+        height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -414,12 +414,12 @@ TextureImporter:
       name: Harvey2_12
       rect:
         serializedVersion: 2
-        x: 1
+        x: 2
         y: 0
-        width: 14
-        height: 31
+        width: 12
+        height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -436,12 +436,12 @@ TextureImporter:
       name: Harvey2_13
       rect:
         serializedVersion: 2
-        x: 16
+        x: 17
         y: 0
-        width: 15
-        height: 30
+        width: 13
+        height: 29
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -458,12 +458,12 @@ TextureImporter:
       name: Harvey2_14
       rect:
         serializedVersion: 2
-        x: 33
+        x: 34
         y: 0
-        width: 14
-        height: 31
+        width: 12
+        height: 30
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -480,12 +480,12 @@ TextureImporter:
       name: Harvey2_15
       rect:
         serializedVersion: 2
-        x: 48
+        x: 49
         y: 0
-        width: 16
-        height: 30
+        width: 14
+        height: 29
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -502,7 +502,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 3e2c68322cf59c345acf7882b1b0be47
     internalID: 0
     vertices: []
     indices: 
@@ -510,7 +510,9 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       Harvey2_0: -159449763330569832
       Harvey2_1: -606154268553537822

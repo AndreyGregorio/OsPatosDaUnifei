@@ -150,12 +150,12 @@ TextureImporter:
       name: Caroline3_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 95
-        width: 14
-        height: 27
+        x: 2
+        y: 96
+        width: 12
+        height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -172,12 +172,12 @@ TextureImporter:
       name: Caroline3_1
       rect:
         serializedVersion: 2
-        x: 17
-        y: 95
-        width: 14
-        height: 26
+        x: 18
+        y: 96
+        width: 12
+        height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -194,12 +194,12 @@ TextureImporter:
       name: Caroline3_2
       rect:
         serializedVersion: 2
-        x: 33
-        y: 95
-        width: 14
-        height: 27
+        x: 34
+        y: 96
+        width: 12
+        height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -216,12 +216,12 @@ TextureImporter:
       name: Caroline3_3
       rect:
         serializedVersion: 2
-        x: 49
-        y: 95
-        width: 14
-        height: 26
+        x: 50
+        y: 96
+        width: 12
+        height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -238,12 +238,12 @@ TextureImporter:
       name: Caroline3_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 63
-        width: 14
-        height: 27
+        x: 2
+        y: 64
+        width: 12
+        height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -260,12 +260,12 @@ TextureImporter:
       name: Caroline3_5
       rect:
         serializedVersion: 2
-        x: 17
-        y: 63
-        width: 16
-        height: 26
+        x: 18
+        y: 64
+        width: 14
+        height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -282,12 +282,12 @@ TextureImporter:
       name: Caroline3_6
       rect:
         serializedVersion: 2
-        x: 33
-        y: 63
-        width: 14
-        height: 27
+        x: 34
+        y: 64
+        width: 12
+        height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -304,12 +304,12 @@ TextureImporter:
       name: Caroline3_7
       rect:
         serializedVersion: 2
-        x: 49
-        y: 63
-        width: 14
-        height: 26
+        x: 50
+        y: 64
+        width: 12
+        height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -326,12 +326,12 @@ TextureImporter:
       name: Caroline3_8
       rect:
         serializedVersion: 2
-        x: 1
-        y: 31
-        width: 14
-        height: 27
+        x: 2
+        y: 32
+        width: 12
+        height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -348,12 +348,12 @@ TextureImporter:
       name: Caroline3_9
       rect:
         serializedVersion: 2
-        x: 17
-        y: 31
-        width: 14
-        height: 26
+        x: 18
+        y: 32
+        width: 12
+        height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -370,12 +370,12 @@ TextureImporter:
       name: Caroline3_10
       rect:
         serializedVersion: 2
-        x: 33
-        y: 31
-        width: 14
-        height: 27
+        x: 34
+        y: 32
+        width: 12
+        height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -392,12 +392,12 @@ TextureImporter:
       name: Caroline3_11
       rect:
         serializedVersion: 2
-        x: 49
-        y: 31
-        width: 14
-        height: 26
+        x: 50
+        y: 32
+        width: 12
+        height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -414,12 +414,12 @@ TextureImporter:
       name: Caroline3_12
       rect:
         serializedVersion: 2
-        x: 1
+        x: 2
         y: 0
-        width: 14
-        height: 26
+        width: 12
+        height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -436,12 +436,12 @@ TextureImporter:
       name: Caroline3_13
       rect:
         serializedVersion: 2
-        x: 17
+        x: 18
         y: 0
-        width: 14
-        height: 25
+        width: 12
+        height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -458,12 +458,12 @@ TextureImporter:
       name: Caroline3_14
       rect:
         serializedVersion: 2
-        x: 33
+        x: 34
         y: 0
-        width: 14
-        height: 26
+        width: 12
+        height: 25
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -480,12 +480,12 @@ TextureImporter:
       name: Caroline3_15
       rect:
         serializedVersion: 2
-        x: 47
+        x: 48
         y: 0
-        width: 16
-        height: 25
+        width: 14
+        height: 24
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -502,7 +502,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: bb26cd3f46980f944858eaabe9c1617a
     internalID: 0
     vertices: []
     indices: 
@@ -510,7 +510,9 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       Caroline3_0: -2600701946717995266
       Caroline3_1: 3264190961409880708
