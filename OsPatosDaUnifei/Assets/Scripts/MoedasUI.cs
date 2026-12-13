@@ -1,16 +1,37 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// HUD do jogo: contador de pontos, contador de moedas, objetivo da fase,
+/// relógio/estrelas, combo e painel de fim de fase.
+///
+/// Substitui os dois "MoedasUI" antigos: o HUD completo e o contador de moedas.
+/// </summary>
 public class MoedasUI : MonoBehaviour
 {
+    [Header("Referências da cena")]
     public TextMeshProUGUI textoContador;
+
+    [Tooltip("Texto das moedas. Se ficar vazio, procura um objeto chamado 'TextoMoedas'.")]
+    public TMP_Text textoMoedas;
+
     public TextMeshProUGUI textoObjetivo;
+
+    [Header("Formatação")]
+    [Tooltip("Formato do contador de moedas (padrão do ToString): 0, 000, #,##0...")]
+    public string formatoMoedas = "000";
+
     public string formatoObjetivo = "Fase {0}   Faltam {3} pato(s)";
+
+    [Header("Pulinho do contador de pontos")]
     public bool darPulinhoAoPontuar = true;
     public float forcaDoPulinho = 0.35f;
     public float duracaoDoPulinho = 0.22f;
+
+    [Header("Cores")]
     public Color corDoFlash = new Color(1f, 0.9f, 0.35f);
     public Color corDaEstrelaGanha = new Color(1f, 0.86f, 0.25f);
     public Color corDaEstrelaVazia = new Color(1f, 1f, 1f, 0.22f);
@@ -18,35 +39,36 @@ public class MoedasUI : MonoBehaviour
     public Color corDoTempoApertado = new Color(1f, 0.55f, 0.45f);
     public Color corDoCombo = new Color(1f, 0.72f, 0.25f);
 
+    // =============================== ESTADO INTERNO ============================
+
     private GerenciadorDeJogo gerenciador;
 
-    
     private Vector3 escalaOriginalDoContador;
     private Color corOriginalDoContador;
     private Coroutine pulinhoAtual;
     private bool jaIniciou;
 
-    
     private TextMeshProUGUI textoRelogio;
-    private Image[] estrelasDoRelogio = new Image[3];
+    private readonly Image[] estrelasDoRelogio = new Image[3];
     private TextMeshProUGUI textoCombo;
     private string ultimoRelogio = "";
 
-    
     private GameObject painelDeFim;
     private TextMeshProUGUI textoFimTitulo;
     private TextMeshProUGUI textoFimLinha;
     private TextMeshProUGUI textoFimRecorde;
-    private Image[] estrelasDoPainel = new Image[3];
+    private readonly Image[] estrelasDoPainel = new Image[3];
 
     private static Sprite spriteDaEstrela;
     private static Sprite spriteBranco;
 
-    void Start()
+    // ================================ CICLO DE VIDA ============================
+
+    private void Awake()
     {
         if (textoContador == null) textoContador = ProcurarTexto("TextoContador");
+        if (textoMoedas == null) textoMoedas = ProcurarTexto("TextoMoedas");
         if (textoObjetivo == null) textoObjetivo = ProcurarTexto("TextoObjetivo");
-        if (textoObjetivo == null) textoObjetivo = CriarTextoDeObjetivo();
 
         if (textoContador != null)
         {
@@ -54,51 +76,109 @@ public class MoedasUI : MonoBehaviour
             corOriginalDoContador = textoContador.color;
         }
 
+        // BUGFIX: só cria o texto de objetivo se ele realmente não existir
+        // (antes a criação dependia de o contador ter sido encontrado).
+        if (textoObjetivo == null) textoObjetivo = CriarTextoDeObjetivo();
+
         MontarRelogioECombo();
         MontarPainelDeFimDeFase();
+    }
 
+    private void OnEnable()
+    {
+        // BUGFIX: assinar em OnEnable/OnDisable (e guardar a instância assinada)
+        // evita assinatura duplicada e evita ressuscitar o gerenciador no OnDisable.
         gerenciador = GerenciadorDeJogo.Instancia;
-        gerenciador.AoMudarPontos += AtualizarPontos;
-        gerenciador.AoMudarProgresso += AtualizarObjetivo;
-        gerenciador.AoCompletarFase += MostrarFimDeFase;
-        gerenciador.AoFalharFase += MostrarFalhaDeFase;
 
-        AtualizarPontos(gerenciador.PontosAtuais);
-        AtualizarObjetivo();
+        if (gerenciador != null)
+        {
+            gerenciador.AoMudarPontos += AtualizarPontos;
+            gerenciador.AoMudarProgresso += AtualizarObjetivo;
+            gerenciador.OnMoedasAlteradas += AtualizarMoedas;
+            gerenciador.AoCompletarFase += MostrarFimDeFase;
+            gerenciador.AoFalharFase += MostrarFalhaDeFase;
+        }
 
+        AtualizarTudo(animar: false);
+    }
+
+    private void OnDisable()
+    {
+        if (gerenciador != null)
+        {
+            gerenciador.AoMudarPontos -= AtualizarPontos;
+            gerenciador.AoMudarProgresso -= AtualizarObjetivo;
+            gerenciador.OnMoedasAlteradas -= AtualizarMoedas;
+            gerenciador.AoCompletarFase -= MostrarFimDeFase;
+            gerenciador.AoFalharFase -= MostrarFalhaDeFase;
+        }
+
+        gerenciador = null;
+
+        if (pulinhoAtual != null)
+        {
+            StopCoroutine(pulinhoAtual);
+            pulinhoAtual = null;
+        }
+
+        RestaurarContador();
+    }
+
+    private void Start()
+    {
         jaIniciou = true;
     }
 
-    void OnDestroy()
-    {
-        if (gerenciador == null) return;
-
-        gerenciador.AoMudarPontos -= AtualizarPontos;
-        gerenciador.AoMudarProgresso -= AtualizarObjetivo;
-        gerenciador.AoCompletarFase -= MostrarFimDeFase;
-        gerenciador.AoFalharFase -= MostrarFalhaDeFase;
-    }
-
-    void Update()
+    private void Update()
     {
         AtualizarRelogio();
         AtualizarTextoDoCombo();
     }
 
-    
-    
-    
-    void AtualizarPontos(int pontos)
+    // ============================== ATUALIZAÇÕES ==============================
+
+    private void AtualizarTudo(bool animar)
+    {
+        if (gerenciador == null) return;
+
+        AtualizarContador(gerenciador.PontosAtuais, animar);
+        AtualizarMoedas(gerenciador.Moedas);
+        AtualizarObjetivo();
+        AtualizarRelogio();
+        AtualizarTextoDoCombo();
+    }
+
+    private void AtualizarPontos(int pontos)
+    {
+        AtualizarContador(pontos, animar: true);
+    }
+
+    private void AtualizarContador(int pontos, bool animar)
     {
         if (textoContador != null) textoContador.text = pontos.ToString();
 
-        if (!darPulinhoAoPontuar || !jaIniciou || textoContador == null) return;
+        if (!animar || !jaIniciou || !darPulinhoAoPontuar || textoContador == null) return;
 
         if (pulinhoAtual != null) StopCoroutine(pulinhoAtual);
         pulinhoAtual = StartCoroutine(PulinhoDoContador());
     }
 
-    void AtualizarObjetivo()
+    private void AtualizarMoedas(int total)
+    {
+        if (textoMoedas == null) return;
+
+        try
+        {
+            textoMoedas.text = total.ToString(formatoMoedas);
+        }
+        catch (FormatException)
+        {
+            // Formato digitado errado no Inspector não pode quebrar o HUD.
+            textoMoedas.text = total.ToString();
+        }
+    }
+
+    private void AtualizarObjetivo()
     {
         if (gerenciador == null) return;
 
@@ -115,21 +195,18 @@ public class MoedasUI : MonoBehaviour
                 formato = FormatoDeVerdade();
             }
 
-            textoObjetivo.text = string.Format(formato,
-                                               gerenciador.FaseAtual,
-                                               alimentados,
-                                               total,
-                                               faltam);
+            textoObjetivo.text = FormatarObjetivo(formato, gerenciador.FaseAtual,
+                                                  alimentados, total, faltam);
         }
 
-        
+        // Esconde o painel de fim quando uma nova fase começa.
         if (painelDeFim != null && gerenciador.FaseEstaRodando)
         {
             painelDeFim.SetActive(false);
         }
     }
 
-    string FormatoDeVerdade()
+    private string FormatoDeVerdade()
     {
         if (string.IsNullOrEmpty(formatoObjetivo) || !formatoObjetivo.Contains("{3}"))
         {
@@ -139,16 +216,37 @@ public class MoedasUI : MonoBehaviour
         return formatoObjetivo;
     }
 
-    IEnumerator PulinhoDoContador()
+    private static string FormatarObjetivo(string formato, int fase, int alimentados,
+                                           int total, int faltam)
     {
+        try
+        {
+            return string.Format(formato, fase, alimentados, total, faltam);
+        }
+        catch (FormatException)
+        {
+            // BUGFIX: texto vindo do Inspetor com chaves inválidas derrubava o HUD.
+            return $"Fase {fase}   Faltam {faltam} pato(s)";
+        }
+    }
+
+    private IEnumerator PulinhoDoContador()
+    {
+        if (textoContador == null)
+        {
+            pulinhoAtual = null;
+            yield break;
+        }
+
         Transform alvo = textoContador.transform;
+        float duracao = Mathf.Max(0.01f, duracaoDoPulinho);
         float tempo = 0f;
 
-        while (tempo < duracaoDoPulinho)
+        while (tempo < duracao)
         {
             tempo += Time.deltaTime;
 
-            float progresso = Mathf.Clamp01(tempo / duracaoDoPulinho);
+            float progresso = Mathf.Clamp01(tempo / duracao);
             float pulso = 1f + forcaDoPulinho * Mathf.Sin(progresso * Mathf.PI);
 
             alvo.localScale = escalaOriginalDoContador * pulso;
@@ -157,15 +255,21 @@ public class MoedasUI : MonoBehaviour
             yield return null;
         }
 
-        alvo.localScale = escalaOriginalDoContador;
-        textoContador.color = corOriginalDoContador;
+        RestaurarContador();
         pulinhoAtual = null;
     }
 
-    
-    
-    
-    void MontarRelogioECombo()
+    private void RestaurarContador()
+    {
+        if (textoContador == null) return;
+
+        textoContador.transform.localScale = escalaOriginalDoContador;
+        textoContador.color = corOriginalDoContador;
+    }
+
+    // ================================ RELÓGIO =================================
+
+    private void MontarRelogioECombo()
     {
         Transform pai = transform.parent != null ? transform.parent : transform;
 
@@ -183,8 +287,7 @@ public class MoedasUI : MonoBehaviour
             textoRelogio.transform.SetParent(pai, false);
         }
 
-        
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < estrelasDoRelogio.Length; i++)
         {
             estrelasDoRelogio[i] = CriarEstrela(pai, "EstrelaRelogio" + (i + 1),
                                                 new Vector2(0.5f, 1f),
@@ -210,7 +313,7 @@ public class MoedasUI : MonoBehaviour
         }
     }
 
-    void AtualizarRelogio()
+    private void AtualizarRelogio()
     {
         if (textoRelogio == null || gerenciador == null) return;
 
@@ -222,8 +325,8 @@ public class MoedasUI : MonoBehaviour
             textoRelogio.gameObject.SetActive(mostrar);
         }
 
-        
-        
+        // Com limite de tempo o relógio mostra a contagem regressiva;
+        // as estrelas do relógio só fazem sentido no modo "tempo decorrido".
         bool mostrarEstrelas = mostrar && !temLimite;
 
         for (int i = 0; i < estrelasDoRelogio.Length; i++)
@@ -238,7 +341,6 @@ public class MoedasUI : MonoBehaviour
 
         if (!mostrar)
         {
-            
             ultimoRelogio = "";
             return;
         }
@@ -258,7 +360,6 @@ public class MoedasUI : MonoBehaviour
             return;
         }
 
-        
         int estrelasAgora = gerenciador.CalcularEstrelas(gerenciador.TempoDaFase);
         textoRelogio.color = estrelasAgora >= 3 ? corDoTempoNormal : corDoTempoApertado;
 
@@ -269,7 +370,7 @@ public class MoedasUI : MonoBehaviour
         }
     }
 
-    static string FormatarTempo(float segundos)
+    private static string FormatarTempo(float segundos)
     {
         int minutos = Mathf.FloorToInt(segundos / 60f);
         int resto = Mathf.FloorToInt(segundos - minutos * 60f);
@@ -277,10 +378,7 @@ public class MoedasUI : MonoBehaviour
         return $"{minutos}:{resto:00}";
     }
 
-    
-    
-    
-    void AtualizarTextoDoCombo()
+    private void AtualizarTextoDoCombo()
     {
         if (textoCombo == null || gerenciador == null) return;
 
@@ -294,10 +392,10 @@ public class MoedasUI : MonoBehaviour
 
         if (!mostrar) return;
 
-        textoCombo.text = $"COMBO x{multiplicador}   ({gerenciador.TempoRestanteDoCombo:0.0}s)";
-
-        
         float restante = gerenciador.TempoRestanteDoCombo;
+
+        textoCombo.text = $"COMBO x{multiplicador}   ({restante:0.0}s)";
+
         float piscar = restante < 3f ? 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(Time.time * 8f)) : 1f;
 
         Color cor = corDoCombo;
@@ -305,11 +403,12 @@ public class MoedasUI : MonoBehaviour
         textoCombo.color = cor;
     }
 
-    
-    
-    
-    void MontarPainelDeFimDeFase()
+    // ============================== FIM DE FASE ===============================
+
+    private void MontarPainelDeFimDeFase()
     {
+        if (painelDeFim != null) return;
+
         Transform pai = transform.parent != null ? transform.parent : transform;
 
         painelDeFim = new GameObject("PainelFimDeFase", typeof(RectTransform));
@@ -330,7 +429,7 @@ public class MoedasUI : MonoBehaviour
                                     new Vector2(0.5f, 0.5f), new Vector2(0f, 150f),
                                     64f, Color.white, TextAlignmentOptions.Center);
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < estrelasDoPainel.Length; i++)
         {
             estrelasDoPainel[i] = CriarEstrela(painelDeFim.transform, "EstrelaFim" + (i + 1),
                                                new Vector2(0.5f, 0.5f),
@@ -349,11 +448,12 @@ public class MoedasUI : MonoBehaviour
         painelDeFim.SetActive(false);
     }
 
-    void MostrarFimDeFase()
+    private void MostrarFimDeFase()
     {
         if (gerenciador == null) return;
 
         if (painelDeFim == null) MontarPainelDeFimDeFase();
+        if (painelDeFim == null) return;
 
         if (textoFimTitulo != null)
         {
@@ -363,41 +463,54 @@ public class MoedasUI : MonoBehaviour
         for (int i = 0; i < estrelasDoPainel.Length; i++)
         {
             if (estrelasDoPainel[i] == null) continue;
-            estrelasDoPainel[i].color = i < gerenciador.UltimasEstrelas ? corDaEstrelaGanha : corDaEstrelaVazia;
+            estrelasDoPainel[i].color = i < gerenciador.UltimasEstrelas
+                ? corDaEstrelaGanha
+                : corDaEstrelaVazia;
         }
+
+        // Sem tempo medido (sem cronômetro e sem limite), "0.0s" e recorde 0
+        // não significam nada: esconde essas linhas.
+        bool mediuTempo = gerenciador.usarCronometro || gerenciador.TemLimiteDeTempo;
 
         if (textoFimLinha != null)
         {
-            textoFimLinha.text = $"Tempo: {gerenciador.UltimoTempo:0.0}s     " +
-                                 $"+{gerenciador.UltimoBonusDeTempo} de bônus de tempo";
+            string bonus = $"+{gerenciador.UltimoBonusDeTempo} de bônus";
+
+            textoFimLinha.text = mediuTempo
+                ? $"Tempo: {gerenciador.UltimoTempo:0.0}s     {bonus}"
+                : bonus;
         }
 
         if (textoFimRecorde != null)
         {
             float recorde = gerenciador.RecordeDaFase(gerenciador.FaseAtual);
 
-            textoFimRecorde.text = gerenciador.UltimoBateuRecorde
-                ? $"NOVO RECORDE!  ({recorde:0.0}s)"
-                : $"Recorde da fase: {recorde:0.0}s";
+            if (!mediuTempo || recorde <= 0f)
+            {
+                textoFimRecorde.text = "";
+            }
+            else
+            {
+                textoFimRecorde.text = gerenciador.UltimoBateuRecorde
+                    ? $"NOVO RECORDE!  ({recorde:0.0}s)"
+                    : $"Recorde da fase: {recorde:0.0}s";
 
-            textoFimRecorde.color = gerenciador.UltimoBateuRecorde
-                ? new Color(1f, 0.85f, 0.35f)
-                : new Color(0.75f, 0.9f, 1f);
+                textoFimRecorde.color = gerenciador.UltimoBateuRecorde
+                    ? new Color(1f, 0.85f, 0.35f)
+                    : new Color(0.75f, 0.9f, 1f);
+            }
         }
 
         painelDeFim.SetActive(true);
         painelDeFim.transform.SetAsLastSibling();
     }
 
-    
-    
-    
-    
-    void MostrarFalhaDeFase()
+    private void MostrarFalhaDeFase()
     {
         if (gerenciador == null) return;
 
         if (painelDeFim == null) MontarPainelDeFimDeFase();
+        if (painelDeFim == null) return;
 
         if (textoFimTitulo != null)
         {
@@ -424,16 +537,10 @@ public class MoedasUI : MonoBehaviour
         painelDeFim.transform.SetAsLastSibling();
     }
 
-    
-    
-    
-    TextMeshProUGUI CriarTextoDeObjetivo()
-    {
-        if (textoContador == null) return null;
+    // ============================ CONSTRUÇÃO DE UI ============================
 
-        
-        
-        
+    private TextMeshProUGUI CriarTextoDeObjetivo()
+    {
         Transform pai = transform.parent != null ? transform.parent : transform;
 
         TextMeshProUGUI texto = CriarTexto("TextoObjetivo", pai,
@@ -448,8 +555,9 @@ public class MoedasUI : MonoBehaviour
         return texto;
     }
 
-    TextMeshProUGUI CriarTexto(string nome, Transform pai, Vector2 ancora, Vector2 posicao,
-                               float tamanhoDaFonte, Color cor, TextAlignmentOptions alinhamento)
+    private TextMeshProUGUI CriarTexto(string nome, Transform pai, Vector2 ancora,
+                                       Vector2 posicao, float tamanhoDaFonte,
+                                       Color cor, TextAlignmentOptions alinhamento)
     {
         GameObject objeto = new GameObject(nome, typeof(RectTransform));
         objeto.transform.SetParent(pai, false);
@@ -462,7 +570,15 @@ public class MoedasUI : MonoBehaviour
 
         TextMeshProUGUI texto = objeto.AddComponent<TextMeshProUGUI>();
 
-        if (textoContador != null) texto.font = textoContador.font;
+        // BUGFIX: sem TextoContador a fonte ficava nula e o texto invisível.
+        if (textoContador != null && textoContador.font != null)
+        {
+            texto.font = textoContador.font;
+        }
+        else if (TMP_Settings.defaultFontAsset != null)
+        {
+            texto.font = TMP_Settings.defaultFontAsset;
+        }
 
         texto.fontSize = tamanhoDaFonte;
         texto.color = cor;
@@ -473,7 +589,8 @@ public class MoedasUI : MonoBehaviour
         return texto;
     }
 
-    Image CriarEstrela(Transform pai, string nome, Vector2 ancora, Vector2 posicao, float tamanho)
+    private Image CriarEstrela(Transform pai, string nome, Vector2 ancora,
+                               Vector2 posicao, float tamanho)
     {
         GameObject objeto = new GameObject(nome, typeof(RectTransform));
         objeto.transform.SetParent(pai, false);
@@ -491,7 +608,7 @@ public class MoedasUI : MonoBehaviour
         return imagem;
     }
 
-    static Sprite SpriteDaEstrela()
+    private static Sprite SpriteDaEstrela()
     {
         if (spriteDaEstrela == null)
         {
@@ -513,7 +630,7 @@ public class MoedasUI : MonoBehaviour
         return spriteDaEstrela;
     }
 
-    static Sprite SpriteBranco()
+    private static Sprite SpriteBranco()
     {
         if (spriteBranco == null)
         {
@@ -529,10 +646,11 @@ public class MoedasUI : MonoBehaviour
         return spriteBranco;
     }
 
-    TextMeshProUGUI ProcurarTexto(string nomeDoObjeto)
+    private TextMeshProUGUI ProcurarTexto(string nomeDoObjeto)
     {
         GameObject objeto = GameObject.Find(nomeDoObjeto);
         if (objeto == null) return null;
+
         return objeto.GetComponent<TextMeshProUGUI>();
     }
 }

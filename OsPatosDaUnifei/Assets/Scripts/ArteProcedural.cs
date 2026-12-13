@@ -1,6 +1,21 @@
 using UnityEngine;
+
 public static class ArteProcedural
 {
+    private static readonly string[] arteTeclaE = new string[]
+    {
+        "..KKKKKKK..",
+        ".KWWWWWWWK.",
+        "KWWKKKKKWWK",
+        "KWWKWWWWWWK",
+        "KWWKKKKWWWK",
+        "KWWKWWWWWWK",
+        "KWWKKKKKWWK",
+        "KWWWWWWWWWK",
+        "KOOOOOOOOOK",
+        ".KOOOOOOOK.",
+        "..KKKKKKK.."
+    };
 
     public static Color32 CorDoChar(char c)
     {
@@ -52,7 +67,7 @@ public static class ArteProcedural
 
         return Sprite.Create(textura,
                              new Rect(0, 0, largura, altura),
-                             new Vector2(0.5f, 0.5f),   
+                             new Vector2(0.5f, 0.5f),
                              pixelsPorUnidade);
     }
 
@@ -61,9 +76,23 @@ public static class ArteProcedural
         SortingLayer[] camadas = SortingLayer.layers;
         if (camadas.Length > 0)
         {
-            sr.sortingLayerID = camadas[camadas.Length - 1].id;  
+            sr.sortingLayerID = camadas[camadas.Length - 1].id;
         }
 
         sr.sortingOrder = 32000;
+    }
+
+    public static GameObject CriarIndicadorTeclaE(Transform pai, Vector3 offsetLocal, float pixelsPorUnidade = 16f)
+    {
+        GameObject obj = new GameObject("IndicadorTeclaE");
+        obj.transform.SetParent(pai, false);
+        obj.transform.localPosition = offsetLocal;
+
+        SpriteRenderer sr = obj.AddComponent<SpriteRenderer>();
+        sr.sprite = Criar(arteTeclaE, pixelsPorUnidade);
+        ColocarNaFrente(sr);
+
+        obj.SetActive(false);
+        return obj;
     }
 }

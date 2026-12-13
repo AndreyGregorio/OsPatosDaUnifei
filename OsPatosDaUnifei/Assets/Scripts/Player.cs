@@ -23,6 +23,10 @@ public class Player : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
 
+        // BUGFIX: com Sleep Mode = Start Awake, o corpo podia dormir parado e
+        // ignorar o linearVelocity do FixedUpdate (animava, mas não andava).
+        rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
+
         direcaoOlhar = ParaQuatroDirecoes(direcaoInicial);
         LimparSetasSobrando();
         moverAcao = new InputAction("Mover");
@@ -76,6 +80,12 @@ public class Player : MonoBehaviour
         
         
         
+        if (movimento.sqrMagnitude > 0.0001f && rb.IsSleeping())
+        {
+            Debug.Log("Player: o Rigidbody2D estava dormindo; acordando para voltar a andar.", this);
+            rb.WakeUp();
+        }
+
         rb.linearVelocity = movimento * velocidade;
     }
 
