@@ -83,9 +83,12 @@ public class SelecaoPersonagensUI : MonoBehaviour
         bool fechar = (teclado != null && teclado.escapeKey.wasPressedThisFrame) ||
                       (controle != null && controle.buttonEast.wasPressedThisFrame);
 
+        bool padrao = teclado != null && teclado.spaceKey.wasPressedThisFrame;
+
         if (esquerda) Mover(-1);
         else if (direita) Mover(1);
         else if (confirmar) Confirmar();
+        else if (padrao) UsarPersonagemPadrao();
         else if (fechar) Fechar();
     }
 
@@ -244,7 +247,7 @@ public class SelecaoPersonagensUI : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 0f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(0f, -15f);
-        rt.sizeDelta = new Vector2(360f, 50f);
+        rt.sizeDelta = new Vector2(470f, 50f);
 
         Image imagem = objeto.GetComponent<Image>();
         imagem.color = new Color(0.15f, 0.15f, 0.15f, 0.95f);
@@ -253,8 +256,8 @@ public class SelecaoPersonagensUI : MonoBehaviour
         textoObjeto.transform.SetParent(objeto.transform, false);
 
         TextMeshProUGUI texto = textoObjeto.GetComponent<TextMeshProUGUI>();
-        texto.text = "Usar personagem padrão";
-        texto.fontSize = 22f;
+        texto.text = "Aperte Space para usar personagem padrão";
+        texto.fontSize = 20f;
         texto.alignment = TextAlignmentOptions.Center;
         texto.color = Color.white;
         texto.raycastTarget = false;

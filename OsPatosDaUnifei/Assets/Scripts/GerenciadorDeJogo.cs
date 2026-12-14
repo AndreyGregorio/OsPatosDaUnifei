@@ -278,7 +278,10 @@ public class GerenciadorDeJogo : MonoBehaviour
 #endif
 
         if (TeclaSelecaoPressionada())
-            AbrirSelecaoPersonagens();
+        {
+            MenuManager menu = FindAnyObjectByType<MenuManager>(FindObjectsInactive.Include);
+            if (menu == null || menu.JogoIniciado) AbrirSelecaoPersonagens();
+        }
 
         if (FaseEstaRodando)
         {

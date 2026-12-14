@@ -15,6 +15,8 @@ public class MenuManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
+    public bool JogoIniciado => jogoIniciado;
+
     void Start()
     {
         if (painelMenu == null)
@@ -43,6 +45,15 @@ public class MenuManager : MonoBehaviour
 
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
+            // Se a loja ou a seleção de personagens estiver aberta, o Esc
+            // pertence a elas: fecha só elas, sem abrir a pausa.
+            LojaInteracao loja = FindAnyObjectByType<LojaInteracao>(FindObjectsInactive.Include);
+            SelecaoPersonagensUI selecao = FindAnyObjectByType<SelecaoPersonagensUI>(FindObjectsInactive.Include);
+
+            if ((loja != null && loja.EstaAberta) ||
+                (selecao != null && selecao.EstaAberta))
+                return;
+
             if (jogoPausado) JogarOuContinuar();
             else Pausar();
         }

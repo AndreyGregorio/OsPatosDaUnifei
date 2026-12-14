@@ -83,6 +83,12 @@ public class LojaInteracao : MonoBehaviour
             if (EstaAberta) FecharLoja();
             else if (playerPerto && Time.timeScale > 0f) AbrirLoja();
         }
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame && EstaAberta)
+        {
+            SelecaoPersonagensUI selecao = FindAnyObjectByType<SelecaoPersonagensUI>(FindObjectsInactive.Include);
+            if (selecao == null || !selecao.EstaAberta) FecharLoja();
+        }
     }
 
     private void AtualizarDeteccao()
