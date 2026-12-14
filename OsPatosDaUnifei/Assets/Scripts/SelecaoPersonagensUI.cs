@@ -246,7 +246,7 @@ public class SelecaoPersonagensUI : MonoBehaviour
         rt.anchorMin = new Vector2(0.5f, 0f);
         rt.anchorMax = new Vector2(0.5f, 0f);
         rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -140f);
+        rt.anchoredPosition = new Vector2(0f, -200f);
         rt.sizeDelta = new Vector2(470f, 50f);
 
         Image imagem = objeto.GetComponent<Image>();

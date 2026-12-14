@@ -113,6 +113,8 @@ public class GerenciadorDeFases : MonoBehaviour
     [Tooltip("As fases do jogo, na ordem. Depois da última, elas se repetem mais difíceis.")]
     public ConfiguracaoDeFase[] fases = FasesPadrao();
 
+    [SerializeField, HideInInspector] private int versaoDasFases = 0;
+
     [Header("Progressão antiga (só se Modo = Fórmula Antiga)")]
     public int patosNaPrimeiraFase = 1;
     public EspecieDePato[] especies = new EspecieDePato[]
@@ -228,32 +230,25 @@ public class GerenciadorDeFases : MonoBehaviour
             new ConfiguracaoDeFase
             {
                 nome = "Primeiros patos", tipo = TipoDeFase.AlimentarPatos,
-                patos = 1, porcoesPorPato = 2, comidaNoMapa = 8, tempoTresEstrelas = 45f,
-            },
-            new ConfiguracaoDeFase
-            {
-                nome = "A caminho do lago", tipo = TipoDeFase.LevarPatosAoLago,
-                patos = 3, tempoLimite = 90f, tempoTresEstrelas = 55f,
+                patos = 1, porcoesPorPato = 2, comidaNoMapa = 8,
+                tempoLimite = 20f, tempoTresEstrelas = 15f,
             },
             new ConfiguracaoDeFase
             {
                 nome = "Fome de verdade", tipo = TipoDeFase.AlimentarPatos,
-                patos = 3, porcoesPorPato = 4, comidaNoMapa = 16, tempoTresEstrelas = 75f,
-            },
-            new ConfiguracaoDeFase
-            {
-                nome = "Fila indiana", tipo = TipoDeFase.LevarPatosAoLago,
-                patos = 4, tempoLimite = 105f, tempoTresEstrelas = 65f,
+                patos = 3, porcoesPorPato = 4, comidaNoMapa = 16,
+                tempoLimite = 30f, tempoTresEstrelas = 25f,
             },
             new ConfiguracaoDeFase
             {
                 nome = "Bando grande", tipo = TipoDeFase.AlimentarPatos,
-                patos = 5, porcoesPorPato = 5, comidaNoMapa = 22, tempoTresEstrelas = 100f,
+                patos = 3, porcoesPorPato = 5, comidaNoMapa = 22,
+                tempoLimite = 60f, tempoTresEstrelas = 45f,
             },
             new ConfiguracaoDeFase
             {
-                nome = "Todo mundo no lago", tipo = TipoDeFase.LevarPatosAoLago,
-                patos = 6, tempoLimite = 130f, tempoTresEstrelas = 85f,
+                nome = "A caminho do lago", tipo = TipoDeFase.LevarPatosAoLago,
+                patos = 3, tempoLimite = 60f, tempoTresEstrelas = 45f,
             },
         };
     }
@@ -310,10 +305,25 @@ public class GerenciadorDeFases : MonoBehaviour
 
     void GarantirFases()
     {
+        if (versaoDasFases < 2)
+        {
+            fases = FasesPadrao();
+            versaoDasFases = 2;
+            return;
+        }
+
         if (fases == null || fases.Length == 0)
         {
             fases = FasesPadrao();
         }
+    }
+
+    [ContextMenu("Aplicar 4 fases padrão (20/30/60/60)")]
+    void AplicarFasesPadrao()
+    {
+        fases = FasesPadrao();
+        versaoDasFases = 2;
+        Debug.Log("GerenciadorDeFases: 4 fases padrão aplicadas. Salve a cena (Ctrl+S).", this);
     }
 
     void Update()

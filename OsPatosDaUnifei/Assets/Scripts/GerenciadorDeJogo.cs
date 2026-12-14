@@ -40,6 +40,13 @@ public class GerenciadorDeJogo : MonoBehaviour
 
         instancia = this;
 
+        if (versaoDasRecompensas < 2)
+        {
+            moedasPorPatoSatisfeito = 50;
+            moedasBonusFase = 280;
+            versaoDasRecompensas = 2;
+        }
+
         // Se quiser que o gerenciador sobreviva à troca de cenas, descomente:
         // if (transform.parent == null) DontDestroyOnLoad(gameObject);
 
@@ -75,10 +82,12 @@ public class GerenciadorDeJogo : MonoBehaviour
 
     [Header("Moedas ganhas no jogo")]
     [Tooltip("Moedas ganhas por pato satisfeito.")]
-    [SerializeField] private int moedasPorPatoSatisfeito = 10;
+    [SerializeField] private int moedasPorPatoSatisfeito = 50;
 
     [Tooltip("Bônus em moedas ao concluir a fase.")]
-    [SerializeField] private int moedasBonusFase = 50;
+    [SerializeField] private int moedasBonusFase = 280;
+
+    [SerializeField, HideInInspector] private int versaoDasRecompensas = 0;
 
     [Header("Seleção de personagens")]
     [Tooltip("Tecla que abre a seleção de personagens.")]
@@ -106,6 +115,15 @@ public class GerenciadorDeJogo : MonoBehaviour
 
         Moedas = ParaInteiroSeguro((long)moedas + quantidade);
         SalvarMoedas();
+    }
+
+    [ContextMenu("Aplicar recompensas padrão (50 por pato + 280 por fase)")]
+    private void AplicarRecompensasPadrao()
+    {
+        moedasPorPatoSatisfeito = 50;
+        moedasBonusFase = 280;
+        versaoDasRecompensas = 2;
+        Debug.Log("GerenciadorDeJogo: recompensas padrão aplicadas (50/pato, 280/fase). Salve a cena (Ctrl+S).", this);
     }
 
     [ContextMenu("Teste: adicionar 1000 moedas")]
