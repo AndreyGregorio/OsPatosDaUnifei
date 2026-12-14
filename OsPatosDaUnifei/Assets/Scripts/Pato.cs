@@ -5,12 +5,12 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class Pato : MonoBehaviour
 {
-    public float velocidade = 6f;
+    public float velocidade = 3f;
     public string tagDaComida = "ComidaPato";
     public float raioDeVisao = 25f;
     public float raioDeChamado = 40f;
-    public float distanciaParaComer = 0.6f;
-    public float intervaloBusca = 0.25f;
+    public float distanciaParaComer = 1.5f;
+    public float intervaloBusca = 0.1f;
     public float tempoMaximoEmpacado = 4f;
     public int porcoesNecessarias = 2;
     public int porcoesComidas = 0;
@@ -46,6 +46,7 @@ public class Pato : MonoBehaviour
     private Rigidbody2D rb;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
+    private Collider2D colisor;
     private Vector2 direcaoMovimento;
     private Transform alvoComida;
     private bool estaComendo;
@@ -53,8 +54,19 @@ public class Pato : MonoBehaviour
     private float tempoEmpacado;
     private float menorDistancia;
     private Transform comidaIgnorada;
+    private float ignorarComidaAte;
     private float nascimento;
     private bool foiEmbora;
+    private float proximaChecagemDeProximidade;
+    private float tempoAmostraDeProgresso;
+
+    // Folga além do collider do pato para considerar a comida "em cima" dele.
+    private const float FolgaDoCorpoParaComer = 0.45f;
+    // A checagem de progresso é feita em intervalos fixos para não depender do FPS.
+    private const float IntervaloDeAmostraDeProgresso = 0.2f;
+    private const float DistanciaDeProgressoMinima = 0.1f;
+    // Depois de desistir, a comida fica ignorada só por este tempo (nunca para sempre).
+    private const float TempoDeIgnorarComida = 3f;
 
     
     
@@ -64,7 +76,16 @@ public class Pato : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        colisor = GetComponent<Collider2D>();
         escalaOriginal = transform.localScale;
+
+        // O pato precisa responder ao milho mesmo parado; sem isto o corpo
+        // dorme e só acorda quando começa a andar ou é empurrado.
+        if (rb != null)
+        {
+            rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
+            rb.WakeUp();
+        }
     }
 
     void OnEnable()
@@ -147,7 +168,17 @@ public class Pato : MonoBehaviour
 
     void ReceberChamado(Transform comida, bool ignorarDistancia)
     {
-        if (satisfeito || comida == null || comida == comidaIgnorada) return;
+        if (satisfeito || comida == null) return;
+        if (comida == comidaIgnorada && Time.time < ignorarComidaAte) return;
+        if (!ComidaComTipo.PodeComer(comida.gameObject)) return;
+
+        // Se a comida caiu em cima/perto do pato, come agora, sem depender de
+        // trigger, de física ou de o pato conseguir andar até ela.
+        if (ComidaAoAlcance(comida))
+        {
+            ComerComida(comida);
+            return;
+        }
 
         float distancia = Vector2.Distance(PosicaoDoPe(), comida.position);
         if (ignorarDistancia || distancia <= raioDeChamado)
@@ -161,7 +192,10 @@ public class Pato : MonoBehaviour
         alvoComida = comida;
         alvoAtual = comida;
         tempoEmpacado = 0f;
+        tempoAmostraDeProgresso = 0f;
         menorDistancia = float.MaxValue;
+
+        if (rb != null) rb.WakeUp();
     }
 
     
@@ -180,23 +214,8 @@ public class Pato : MonoBehaviour
 
     void ProcurarComida()
     {
-        if (!tagValida) return;
-
-        GameObject[] comidas;
-
-        try
-        {
-            comidas = GameObject.FindGameObjectsWithTag(tagDaComida);
-        }
-        catch (UnityException)
-        {
-            
-            
-            tagValida = false;
-            Debug.LogError($"Pato: a tag '{tagDaComida}' não existe no projeto. " +
-                           "Crie em Edit > Project Settings > Tags and Layers e marque a comida com ela.", this);
-            return;
-        }
+        GameObject[] comidas = BuscarComidasComTag();
+        if (comidas == null) return;
 
         float menorDistanciaEncontrada = raioDeVisao;
         Transform maisPerto = null;
@@ -204,9 +223,8 @@ public class Pato : MonoBehaviour
         foreach (GameObject comida in comidas)
         {
             if (comida == null) continue;
-
-            
-            if (comida.transform == comidaIgnorada) continue;
+            if (!ComidaComTipo.PodeComer(comida)) continue;
+            if (comida.transform == comidaIgnorada && Time.time < ignorarComidaAte) continue;
 
             float distancia = Vector2.Distance(PosicaoDoPe(), comida.transform.position);
             if (distancia < menorDistanciaEncontrada)
@@ -216,7 +234,85 @@ public class Pato : MonoBehaviour
             }
         }
 
-        DefinirAlvo(maisPerto);   
+        // Só troca de alvo se achou alguma comida; antes isto zerava o alvo
+        // a cada 0,1 s quando nada era encontrado.
+        if (maisPerto != null) DefinirAlvo(maisPerto);
+    }
+
+    GameObject[] BuscarComidasComTag()
+    {
+        if (!tagValida) return null;
+
+        try
+        {
+            return GameObject.FindGameObjectsWithTag(tagDaComida);
+        }
+        catch (UnityException)
+        {
+            tagValida = false;
+            Debug.LogError($"Pato: a tag '{tagDaComida}' não existe no projeto. " +
+                           "Crie em Edit > Project Settings > Tags and Layers e marque a comida com ela.", this);
+            return null;
+        }
+    }
+
+    // Rede de segurança independente de OnTriggerEnter2D: procura comida
+    // encostada no pato (inclusive recém-instanciada em cima dele ou que
+    // acabou de sair do tempo de proteção).
+    void VerificarComidaProxima()
+    {
+        if (satisfeito || estaComendo) return;
+        if (Time.time < proximaChecagemDeProximidade) return;
+        proximaChecagemDeProximidade = Time.time + Mathf.Max(0.02f, intervaloBusca);
+
+        GameObject[] comidas = BuscarComidasComTag();
+        if (comidas == null) return;
+
+        Transform maisPerto = null;
+        float menorDistanciaEncontrada = float.MaxValue;
+
+        foreach (GameObject comida in comidas)
+        {
+            if (comida == null) continue;
+            if (!ComidaComTipo.PodeComer(comida)) continue;
+            if (!ComidaAoAlcance(comida.transform)) continue;
+
+            float distancia = Vector2.Distance(PosicaoDoPe(), comida.transform.position);
+            if (distancia < menorDistanciaEncontrada)
+            {
+                menorDistanciaEncontrada = distancia;
+                maisPerto = comida.transform;
+            }
+        }
+
+        if (maisPerto != null) ComerComida(maisPerto);
+    }
+
+    bool ComidaAoAlcance(Transform comida)
+    {
+        if (comida == null) return false;
+
+        // Distância usada até agora: do pé do pato até a comida.
+        if (Vector2.Distance(PosicaoDoPe(), comida.position) <= distanciaParaComer) return true;
+
+        // E também considera comida que está em cima do corpo do pato,
+        // mesmo que o centro dela ainda esteja longe do pé.
+        if (colisor != null)
+        {
+            Collider2D colisorComida = comida.GetComponent<Collider2D>();
+            if (colisorComida != null)
+            {
+                Bounds meu = colisor.bounds;
+                Bounds dela = colisorComida.bounds;
+                bool pertoX = meu.min.x - FolgaDoCorpoParaComer <= dela.max.x &&
+                              dela.min.x - FolgaDoCorpoParaComer <= meu.max.x;
+                bool pertoY = meu.min.y - FolgaDoCorpoParaComer <= dela.max.y &&
+                              dela.min.y - FolgaDoCorpoParaComer <= meu.max.y;
+                if (pertoX && pertoY) return true;
+            }
+        }
+
+        return false;
     }
 
     
@@ -254,51 +350,61 @@ public class Pato : MonoBehaviour
     
     void Update()
     {
+        // Milho que caiu em cima do pato é comido na hora, mesmo sem trigger.
+        VerificarComidaProxima();
+
         if (alvoComida != null)
         {
-            
-            
-            
-            
             Vector2 meuPe = PosicaoDoPe();
             float distancia = Vector2.Distance(meuPe, alvoComida.position);
 
-            
-            
-            
-            if (distancia < menorDistancia - 0.02f)
-            {
-                menorDistancia = distancia;
-                tempoEmpacado = 0f;
-            }
-            else
-            {
-                tempoEmpacado += Time.deltaTime;
-            }
-
-            if (distancia <= distanciaParaComer)
+            if (ComidaAoAlcance(alvoComida))
             {
                 ComerAlvo();
             }
-            else if (tempoEmpacado >= tempoMaximoEmpacado)
-            {
-                DesistirDoAlvo();
-            }
             else
             {
-                
-                
-                float alturaDoCorpo = transform.position.y - meuPe.y;
+                // Avalia o progresso em intervalos fixos. O teste antigo
+                // (0,02 por quadro) falhava em FPS alto e marcava o pato como
+                // empacado mesmo andando.
+                tempoAmostraDeProgresso += Time.deltaTime;
+                if (tempoAmostraDeProgresso >= IntervaloDeAmostraDeProgresso)
+                {
+                    float decorrido = tempoAmostraDeProgresso;
+                    tempoAmostraDeProgresso = 0f;
 
-                Vector2 destino = new Vector2(alvoComida.position.x,
-                                              alvoComida.position.y + alturaDoCorpo);
+                    if (distancia < menorDistancia - DistanciaDeProgressoMinima)
+                    {
+                        menorDistancia = distancia;
+                        tempoEmpacado = 0f;
+                    }
+                    else
+                    {
+                        tempoEmpacado += decorrido;
+                    }
+                }
 
-                direcaoMovimento = (destino - (Vector2)transform.position).normalized;
+                if (tempoEmpacado >= tempoMaximoEmpacado)
+                {
+                    DesistirDoAlvo();
+                }
+                else
+                {
+                    float alturaDoCorpo = transform.position.y - meuPe.y;
+
+                    Vector2 destino = new Vector2(alvoComida.position.x,
+                                                  alvoComida.position.y + alturaDoCorpo);
+
+                    direcaoMovimento = (destino - (Vector2)transform.position).normalized;
+                }
             }
         }
         else
         {
+            alvoComida = null;
+            alvoAtual = null;
             tempoEmpacado = 0f;
+            tempoAmostraDeProgresso = 0f;
         }
 
         AtualizarFuga();
@@ -318,6 +424,10 @@ public class Pato : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (rb == null) return;
+
+        if (direcaoMovimento.sqrMagnitude > 0.001f && rb.IsSleeping()) rb.WakeUp();
+
         rb.linearVelocity = direcaoMovimento * velocidade;
     }
 
@@ -384,13 +494,18 @@ public class Pato : MonoBehaviour
 
     void DesistirDoAlvo()
     {
+        if (alvoComida == null) return;
+
         comidaIgnorada = alvoComida;
+        ignorarComidaAte = Time.time + TempoDeIgnorarComida;
 
         alvoComida = null;
         alvoAtual = null;
         tempoEmpacado = 0f;
+        tempoAmostraDeProgresso = 0f;
         menorDistancia = float.MaxValue;
         direcaoMovimento = Vector2.zero;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
 
         Debug.Log("Pato desistiu: não conseguiu chegar no milho (caiu em lugar inalcançável?).");
     }
@@ -400,55 +515,76 @@ public class Pato : MonoBehaviour
     
     void ComerAlvo()
     {
-        if (estaComendo || satisfeito || alvoComida == null) return;
+        if (alvoComida == null) return;
+        ComerComida(alvoComida);
+    }
+
+    void ComerComida(Transform comida)
+    {
+        if (estaComendo || satisfeito || comida == null) return;
+
+        if (!ComidaComTipo.PodeComer(comida.gameObject))
+        {
+            if (alvoComida == comida)
+            {
+                alvoComida = null;
+                alvoAtual = null;
+            }
+            return;
+        }
 
         estaComendo = true;
 
-        Transform comida = alvoComida;
-        alvoComida = null;      
-        alvoAtual = null;
-
-        
-        
-        Collider2D colisorDaComida = comida.GetComponent<Collider2D>();
-        if (colisorDaComida != null) colisorDaComida.enabled = false;
-
-        
-        TipoDeComida tipoDaComida = ComidaComTipo.TipoDe(comida.gameObject);
-        bool ehAFavorita = temComidaFavorita && tipoDaComida == comidaFavorita;
-
-        Destroy(comida.gameObject); 
-
-        
-        direcaoMovimento = Vector2.zero;
-        rb.linearVelocity = Vector2.zero;
-
-        porcoesComidas++;
-
-        
-        GerenciadorDeJogo gerenciador = GerenciadorDeJogo.Instancia;
-
-        
-        
-        int valorDaPorcao = pontosPorPorcao > 0 ? pontosPorPorcao : gerenciador.pontosPorPorcao;
-
-        if (ehAFavorita) valorDaPorcao += bonusDaComidaFavorita;
-
-        int ganho = gerenciador.GanharPontos(valorDaPorcao);
-
-        
-        
-        MostrarFeedback("+" + ganho, ehAFavorita ? corDaComidaFavorita : corDoNumero, 7, false);
-
-        Debug.Log($"{nomeDaEspecie} comeu {ComidaComTipo.NomeDe(tipoDaComida)}: " +
-                  $"{porcoesComidas}/{porcoesNecessarias} porções (+{ganho}).");
-
-        if (porcoesComidas >= porcoesNecessarias)
+        try
         {
-            FicarSatisfeito();
-        }
+            if (alvoComida == comida)
+            {
+                alvoComida = null;
+                alvoAtual = null;
+            }
+            if (alvoAtual == comida) alvoAtual = null;
 
-        estaComendo = false;
+            Collider2D colisorDaComida = comida.GetComponent<Collider2D>();
+            if (colisorDaComida != null) colisorDaComida.enabled = false;
+
+            TipoDeComida tipoDaComida = ComidaComTipo.TipoDe(comida.gameObject);
+            bool ehAFavorita = temComidaFavorita && tipoDaComida == comidaFavorita;
+
+            // Marca antes do Destroy: Destroy só remove no fim do quadro, e
+            // outro pato (ou o jogador) não pode comer a mesma comida.
+            ComidaComTipo.MarcarComoConsumida(comida.gameObject);
+            Destroy(comida.gameObject);
+
+            direcaoMovimento = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+
+            porcoesComidas++;
+
+            GerenciadorDeJogo gerenciador = GerenciadorDeJogo.Instancia;
+            int valorDaPorcao = pontosPorPorcao > 0
+                ? pontosPorPorcao
+                : (gerenciador != null ? gerenciador.pontosPorPorcao : 0);
+
+            if (ehAFavorita) valorDaPorcao += bonusDaComidaFavorita;
+
+            int ganho = gerenciador != null ? gerenciador.GanharPontos(valorDaPorcao) : valorDaPorcao;
+
+            MostrarFeedback("+" + ganho, ehAFavorita ? corDaComidaFavorita : corDoNumero, 7, false);
+
+            Debug.Log($"{nomeDaEspecie} comeu {ComidaComTipo.NomeDe(tipoDaComida)}: " +
+                      $"{porcoesComidas}/{porcoesNecessarias} porções (+{ganho}).");
+
+            if (porcoesComidas >= porcoesNecessarias)
+            {
+                FicarSatisfeito();
+            }
+        }
+        finally
+        {
+            // Se algo falhar no meio, o pato não pode ficar travado com
+            // estaComendo = true e parar de comer para sempre.
+            estaComendo = false;
+        }
     }
 
     void FicarSatisfeito()
@@ -479,9 +615,12 @@ public class Pato : MonoBehaviour
         alvoComida = null;
         alvoAtual = null;
         comidaIgnorada = null;
+        ignorarComidaAte = 0f;
         estaComendo = false;
         tempoEmpacado = 0f;
+        tempoAmostraDeProgresso = 0f;
         menorDistancia = float.MaxValue;
+        proximaChecagemDeProximidade = 0f;
         direcaoMovimento = Vector2.zero;
         nascimento = Time.time;
 
@@ -536,13 +675,24 @@ public class Pato : MonoBehaviour
     
     void OnTriggerEnter2D(Collider2D outro)
     {
-        if (satisfeito || estaComendo) return;
+        TentarComerPeloTrigger(outro);
+    }
 
-        if (outro.CompareTag(tagDaComida))
-        {
-            alvoComida = outro.transform;
-            ComerAlvo();
-        }
+    // OnTriggerStay cobre o caso em que o milho já está sobreposto ao pato:
+    // o Enter só acontece uma vez (e pode ter caído durante a proteção da
+    // comida). O Stay tenta de novo enquanto houver sobreposição.
+    void OnTriggerStay2D(Collider2D outro)
+    {
+        TentarComerPeloTrigger(outro);
+    }
+
+    void TentarComerPeloTrigger(Collider2D outro)
+    {
+        if (outro == null || satisfeito || estaComendo) return;
+        if (!outro.CompareTag(tagDaComida)) return;
+        if (!ComidaComTipo.PodeComer(outro.gameObject)) return;
+
+        ComerComida(outro.transform);
     }
 
     void OnDrawGizmosSelected()

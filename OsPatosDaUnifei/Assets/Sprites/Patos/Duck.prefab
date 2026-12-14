@@ -208,8 +208,8 @@ MonoBehaviour:
   tagDaComida: ComidaPato
   raioDeVisao: 10
   raioDeChamado: 40
-  distanciaParaComer: 0.5
-  intervaloBusca: 0.2
+  distanciaParaComer: 1.5
+  intervaloBusca: 0.1
   tempoMaximoEmpacado: 4
   porcoesNecessarias: 2
   porcoesComidas: 0

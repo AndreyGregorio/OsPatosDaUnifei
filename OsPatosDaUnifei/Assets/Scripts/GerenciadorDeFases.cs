@@ -243,7 +243,7 @@ public class GerenciadorDeFases : MonoBehaviour
             {
                 nome = "Fome de verdade", tipo = TipoDeFase.AlimentarPatos,
                 patos = 3, porcoesPorPato = 4, comidaNoMapa = 16,
-                tempoLimite = 30f, tempoTresEstrelas = 25f,
+                tempoLimite = 60f, tempoTresEstrelas = 25f,
             },
             new ConfiguracaoDeFase
             {
@@ -254,7 +254,7 @@ public class GerenciadorDeFases : MonoBehaviour
             new ConfiguracaoDeFase
             {
                 nome = "A caminho do lago", tipo = TipoDeFase.LevarPatosAoLago,
-                patos = 3, tempoLimite = 60f, tempoTresEstrelas = 45f,
+                patos = 3, tempoLimite = 30f, tempoTresEstrelas = 45f,
             },
             new ConfiguracaoDeFase
             {
@@ -324,10 +324,10 @@ public class GerenciadorDeFases : MonoBehaviour
 
     void GarantirFases()
     {
-        if (versaoDasFases < 3)
+        if (versaoDasFases < 5)
         {
             fases = FasesPadrao();
-            versaoDasFases = 3;
+            versaoDasFases = 5;
             return;
         }
 
@@ -341,7 +341,7 @@ public class GerenciadorDeFases : MonoBehaviour
     void AplicarFasesPadrao()
     {
         fases = FasesPadrao();
-        versaoDasFases = 3;
+        versaoDasFases = 5;
         Debug.Log("GerenciadorDeFases: 5 fases padrão aplicadas. Salve a cena (Ctrl+S).", this);
     }
 
