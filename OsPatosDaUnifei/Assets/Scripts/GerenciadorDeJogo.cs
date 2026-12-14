@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Gerenciador central do jogo: moedas (persistidas em PlayerPrefs), pontuação,
@@ -21,14 +22,10 @@ public class GerenciadorDeJogo : MonoBehaviour
         {
             if (instancia != null) return instancia;
 
+            // Não cria GameObject automaticamente: durante o descarregamento
+            // da cena, OnDisable/OnDestroy chamavam Instancia e criavam um
+            // "GerenciadorDeJogo (criado automaticamente)" duplicado, com outro saldo.
             instancia = FindAnyObjectByType<GerenciadorDeJogo>();
-
-            if (instancia == null)
-            {
-                GameObject objeto = new GameObject("GerenciadorDeJogo (criado automaticamente)");
-                instancia = objeto.AddComponent<GerenciadorDeJogo>();
-            }
-
             return instancia;
         }
     }
@@ -76,6 +73,17 @@ public class GerenciadorDeJogo : MonoBehaviour
     [Header("Moedas")]
     [SerializeField] private int moedas;
 
+    [Header("Moedas ganhas no jogo")]
+    [Tooltip("Moedas ganhas por pato satisfeito.")]
+    [SerializeField] private int moedasPorPatoSatisfeito = 10;
+
+    [Tooltip("Bônus em moedas ao concluir a fase.")]
+    [SerializeField] private int moedasBonusFase = 50;
+
+    [Header("Seleção de personagens")]
+    [Tooltip("Tecla que abre a seleção de personagens.")]
+    [SerializeField] private Key teclaSelecao = Key.C;
+
     /// <summary>Moedas do jogador. Sempre que muda, dispara <see cref="OnMoedasAlteradas"/>.</summary>
     public int Moedas
     {
@@ -104,6 +112,38 @@ public class GerenciadorDeJogo : MonoBehaviour
     private void AdicionarMoedasDeTeste()
     {
         AdicionarMoedas(1000);
+    }
+
+    /// <summary>Zera moedas, pontos e estrelas (usado junto com o DeleteAll).</summary>
+    public void ZerarProgresso()
+    {
+        moedas = 0;
+        SalvarMoedas();
+
+        pontosAtuais = 0;
+        estrelasTotais = 0;
+
+        OnMoedasAlteradas?.Invoke(moedas);
+        AoMudarPontos?.Invoke(pontosAtuais);
+        AoMudarProgresso?.Invoke();
+    }
+
+    [ContextMenu("Teste: apagar TODOS os saves")]
+    private void ApagarTodosOsSaves()
+    {
+        PlayerPrefs.DeleteAll();
+
+        moedas = 0;
+        SalvarMoedas();
+
+        pontosAtuais = 0;
+        estrelasTotais = 0;
+
+        OnMoedasAlteradas?.Invoke(moedas);
+        AoMudarPontos?.Invoke(pontosAtuais);
+        AoMudarProgresso?.Invoke();
+
+        Debug.Log("GerenciadorDeJogo: TODOS os saves apagados.");
     }
 
     [ContextMenu("Teste: salvar moedas do Inspector")]
@@ -231,6 +271,15 @@ public class GerenciadorDeJogo : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_EDITOR
+        UnityEngine.InputSystem.Keyboard teclado = UnityEngine.InputSystem.Keyboard.current;
+        if (teclado != null && teclado.f2Key.wasPressedThisFrame)
+            AdicionarMoedas(100);
+#endif
+
+        if (TeclaSelecaoPressionada())
+            AbrirSelecaoPersonagens();
+
         if (FaseEstaRodando)
         {
             // BUGFIX: se a fase tem limite de tempo mas o cronômetro está desligado,
@@ -334,6 +383,7 @@ public class GerenciadorDeJogo : MonoBehaviour
         }
 
         int ganhoDoBonus = GanharPontos(bonusPorPatoSatisfeito);
+        AdicionarMoedas(moedasPorPatoSatisfeito);
 
         AoMudarProgresso?.Invoke();
 
@@ -377,6 +427,8 @@ public class GerenciadorDeJogo : MonoBehaviour
 
         FaseEstaRodando = false;
         ultimaFaseFalhou = false;
+
+        AdicionarMoedas(moedasBonusFase);
 
         // BUGFIX: o combo não pode atravessar para a próxima fase.
         combo = 0;
@@ -512,6 +564,44 @@ public class GerenciadorDeJogo : MonoBehaviour
         Time.timeScale = 1f;
         Debug.LogWarning("GerenciadorDeJogo.FecharLoja: nenhum LojaInteracao encontrado na cena.", this);
     }
+    private bool TeclaSelecaoPressionada()
+    {
+        if (Keyboard.current != null &&
+            teclaSelecao != Key.None &&
+            Keyboard.current[teclaSelecao].wasPressedThisFrame)
+        {
+            Debug.Log("Tecla de seleção pressionada: " + teclaSelecao, this);
+            return true;
+        }
+
+        if (Gamepad.current != null &&
+            (Gamepad.current.buttonNorth.wasPressedThisFrame ||
+             Gamepad.current.selectButton.wasPressedThisFrame))
+            return true;
+
+        return false;
+    }
+
+    /// <summary>Volta o Player ao visual original.</summary>
+    public void VoltarAoPersonagemPadrao()
+    {
+        if (GerenciadorPersonagens.Instancia != null)
+            GerenciadorPersonagens.Instancia.VoltarAoPersonagemPadrao();
+    }
+
+    /// <summary>Abre o painel de seleção de personagens da cena.</summary>
+    public void AbrirSelecaoPersonagens()
+    {
+        SelecaoPersonagensUI selecao = FindAnyObjectByType<SelecaoPersonagensUI>(FindObjectsInactive.Include);
+
+        Debug.Log(selecao != null
+            ? "AbrirSelecaoPersonagens: painel encontrado."
+            : "AbrirSelecaoPersonagens: nenhuma SelecaoPersonagensUI na cena.", this);
+
+        if (selecao != null) selecao.Alternar();
+        else Debug.LogWarning("GerenciadorDeJogo: nenhuma SelecaoPersonagensUI na cena.", this);
+    }
+
     // ================================== APOIO ==================================
 
     /// <summary>Converte um long para int saturando nos limites (evita overflow).</summary>

@@ -16,4 +16,4 @@ MonoBehaviour:
   nome: Caroline
   preco: 100
   retrato: {fileID: -2600701946717995266, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
-  animatorController: {fileID: 0}
+  animatorController: {fileID: 9100000, guid: c3e88f3215f8f904c904a4d0f26d7ec6, type: 2}

@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5e6fedc2472449cead18ef23b5cb30d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.2D.Animation.Runtime::UnityEngine.U2D.Animation.SpriteLibrarySourceAsset
+  m_Library:
+  - m_Name: Personagens
+    m_Hash: 699429593
+    m_CategoryList: []
+    m_OverrideEntries:
+    - m_Name: IdleDown
+      m_Hash: 526694748
+      m_Sprite: {fileID: -2600701946717995266, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -2600701946717995266, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkDown_0
+      m_Hash: 492792469
+      m_Sprite: {fileID: -2600701946717995266, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -2600701946717995266, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkDown_1
+      m_Hash: 710433283
+      m_Sprite: {fileID: 3264190961409880708, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 3264190961409880708, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkDown_2
+      m_Hash: 860949433
+      m_Sprite: {fileID: -5056395642772185098, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -5056395642772185098, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkDown_3
+      m_Hash: 72760111
+      m_Sprite: {fileID: 8059733490899434266, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 8059733490899434266, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: IdleUp
+      m_Hash: 486716119
+      m_Sprite: {fileID: -5107683947347476120, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -5107683947347476120, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkUp_0
+      m_Hash: 889982317
+      m_Sprite: {fileID: -5107683947347476120, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -5107683947347476120, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkUp_1
+      m_Hash: 34291195
+      m_Sprite: {fileID: -3018976978885103753, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -3018976978885103753, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkUp_2
+      m_Hash: 453143617
+      m_Sprite: {fileID: -731863627308686007, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -731863627308686007, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkUp_3
+      m_Hash: 738548951
+      m_Sprite: {fileID: 4380458179732677849, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 4380458179732677849, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: IdleLeft
+      m_Hash: 972869135
+      m_Sprite: {fileID: -5410361410856224579, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -5410361410856224579, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkLeft_0
+      m_Hash: 44623365
+      m_Sprite: {fileID: -5410361410856224579, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -5410361410856224579, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkLeft_1
+      m_Hash: 900716179
+      m_Sprite: {fileID: 9160419853058865151, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 9160419853058865151, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkLeft_2
+      m_Hash: 749111081
+      m_Sprite: {fileID: 7829037827392068562, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 7829037827392068562, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkLeft_3
+      m_Hash: 463583167
+      m_Sprite: {fileID: 5033029262213427922, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 5033029262213427922, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: IdleRight
+      m_Hash: 664738502
+      m_Sprite: {fileID: 3186973585409820314, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 3186973585409820314, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkRight_0
+      m_Hash: 901954398
+      m_Sprite: {fileID: 3186973585409820314, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 3186973585409820314, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkRight_1
+      m_Hash: 46500808
+      m_Sprite: {fileID: 8407213093029669095, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 8407213093029669095, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkRight_2
+      m_Hash: 466410098
+      m_Sprite: {fileID: -7637564291751283990, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -7637564291751283990, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    - m_Name: WalkRight_3
+      m_Hash: 751561444
+      m_Sprite: {fileID: -5204019534474005609, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -5204019534474005609, guid: 8c6e733fc4170e94f8ad3b7a7bbe6792, type: 3}
+    m_FromMain: 0
+    m_EntryOverrideCount: 20
+  m_PrimaryLibraryGUID: 
+  m_ModificationHash: 639327994306487732
+  m_Version: 1

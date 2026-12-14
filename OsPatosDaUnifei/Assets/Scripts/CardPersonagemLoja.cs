@@ -15,6 +15,7 @@ public class CardPersonagemLoja : MonoBehaviour
     [SerializeField] private Sprite spriteComprado;
 
     private Sprite spriteOriginalDoBotao;
+    private GerenciadorDeJogo gerenciador;
 
     private void Awake()
     {
@@ -27,7 +28,9 @@ public class CardPersonagemLoja : MonoBehaviour
     private void OnEnable()
     {
         if (botaoComprar != null) botaoComprar.onClick.AddListener(Comprar);
-        if (GerenciadorDeJogo.Instancia != null) GerenciadorDeJogo.Instancia.OnMoedasAlteradas += AoMudarMoedas;
+
+        gerenciador = GerenciadorDeJogo.Instancia;
+        if (gerenciador != null) gerenciador.OnMoedasAlteradas += AoMudarMoedas;
         if (GerenciadorPersonagens.Instancia != null) GerenciadorPersonagens.Instancia.OnPersonagensAtualizados += Atualizar;
 
         Atualizar();
@@ -36,7 +39,9 @@ public class CardPersonagemLoja : MonoBehaviour
     private void OnDisable()
     {
         if (botaoComprar != null) botaoComprar.onClick.RemoveListener(Comprar);
-        if (GerenciadorDeJogo.Instancia != null) GerenciadorDeJogo.Instancia.OnMoedasAlteradas -= AoMudarMoedas;
+
+        if (gerenciador != null) gerenciador.OnMoedasAlteradas -= AoMudarMoedas;
+        gerenciador = null;
         if (GerenciadorPersonagens.Instancia != null) GerenciadorPersonagens.Instancia.OnPersonagensAtualizados -= Atualizar;
     }
 
@@ -65,7 +70,7 @@ public class CardPersonagemLoja : MonoBehaviour
         bool comprado = GerenciadorPersonagens.Instancia != null &&
                         GerenciadorPersonagens.Instancia.EstaDesbloqueado(personagem);
 
-        int saldo = GerenciadorDeJogo.Instancia != null ? GerenciadorDeJogo.Instancia.Moedas : 0;
+        int saldo = gerenciador != null ? gerenciador.Moedas : 0;
 
         if (textoBotaoComprar != null)
         {

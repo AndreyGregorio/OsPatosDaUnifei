@@ -127,6 +127,23 @@ public class MoedasUI : MonoBehaviour
     private void Start()
     {
         jaIniciou = true;
+
+        // Se o OnEnable rodou antes do Awake do GerenciadorDeJogo, tenta de novo aqui.
+        if (gerenciador == null)
+        {
+            gerenciador = GerenciadorDeJogo.Instancia;
+
+            if (gerenciador != null)
+            {
+                gerenciador.AoMudarPontos += AtualizarPontos;
+                gerenciador.AoMudarProgresso += AtualizarObjetivo;
+                gerenciador.OnMoedasAlteradas += AtualizarMoedas;
+                gerenciador.AoCompletarFase += MostrarFimDeFase;
+                gerenciador.AoFalharFase += MostrarFalhaDeFase;
+            }
+        }
+
+        AtualizarTudo(animar: false);
     }
 
     private void Update()
