@@ -46,6 +46,7 @@ public class MoedasUI : MonoBehaviour
     private Vector3 escalaOriginalDoContador;
     private Color corOriginalDoContador;
     private Coroutine pulinhoAtual;
+    private Coroutine esconderPainelFim;
     private bool jaIniciou;
 
     private TextMeshProUGUI textoRelogio;
@@ -116,6 +117,12 @@ public class MoedasUI : MonoBehaviour
         {
             StopCoroutine(pulinhoAtual);
             pulinhoAtual = null;
+        }
+
+        if (esconderPainelFim != null)
+        {
+            StopCoroutine(esconderPainelFim);
+            esconderPainelFim = null;
         }
 
         RestaurarContador();
@@ -515,6 +522,7 @@ public class MoedasUI : MonoBehaviour
 
         painelDeFim.SetActive(true);
         painelDeFim.transform.SetAsLastSibling();
+        AgendarEsconderPainelFim();
     }
 
     private void MostrarFalhaDeFase()
@@ -547,6 +555,21 @@ public class MoedasUI : MonoBehaviour
 
         painelDeFim.SetActive(true);
         painelDeFim.transform.SetAsLastSibling();
+        AgendarEsconderPainelFim();
+    }
+
+    private void AgendarEsconderPainelFim()
+    {
+        if (esconderPainelFim != null) StopCoroutine(esconderPainelFim);
+        esconderPainelFim = StartCoroutine(EsconderPainelFimDepoisDe(3.5f));
+    }
+
+    private IEnumerator EsconderPainelFimDepoisDe(float segundos)
+    {
+        yield return new WaitForSecondsRealtime(segundos);
+
+        if (painelDeFim != null) painelDeFim.SetActive(false);
+        esconderPainelFim = null;
     }
 
     // ============================ CONSTRUÇÃO DE UI ============================

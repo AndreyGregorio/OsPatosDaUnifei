@@ -202,13 +202,13 @@ public class SelecaoPersonagensUI : MonoBehaviour
         if (painel == null) return;
 
         if (textoNome == null)
-            textoNome = CriarTexto("TextoNomeSelecao", new Vector2(0f, 150f), new Vector2(800f, 70f), 42f);
+            textoNome = CriarTexto("TextoNomeSelecao", new Vector2(0f, -35f), new Vector2(800f, 70f), 42f);
 
         if (textoAviso == null)
-            textoAviso = CriarTexto("TextoAvisoSelecao", new Vector2(0f, 95f), new Vector2(900f, 45f), 26f);
+            textoAviso = CriarTexto("TextoAvisoSelecao", new Vector2(0f, -70f), new Vector2(900f, 45f), 26f);
 
         if (textoDica == null)
-            textoDica = CriarTexto("TextoDicaSelecao", new Vector2(0f, 45f), new Vector2(1000f, 40f), 22f);
+            textoDica = CriarTexto("TextoDicaSelecao", new Vector2(0f, -105f), new Vector2(1000f, 40f), 22f);
 
         CriarBotaoPadrao();
     }
@@ -246,7 +246,7 @@ public class SelecaoPersonagensUI : MonoBehaviour
         rt.anchorMin = new Vector2(0.5f, 0f);
         rt.anchorMax = new Vector2(0.5f, 0f);
         rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -15f);
+        rt.anchoredPosition = new Vector2(0f, -140f);
         rt.sizeDelta = new Vector2(470f, 50f);
 
         Image imagem = objeto.GetComponent<Image>();

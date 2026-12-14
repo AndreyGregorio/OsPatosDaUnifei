@@ -37964,7 +37964,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GerenciadorDeJogo
   moedas: 0
   moedasPorPatoSatisfeito: 10
-  moedasBonusFase: 50
+  moedasBonusFase: 30
   teclaSelecao: 17
   pontosPorPorcao: 10
   bonusPorPatoSatisfeito: 25

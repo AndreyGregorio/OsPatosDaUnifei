@@ -1,10 +1,15 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class MenuManager : MonoBehaviour
 {
-    [Header("Painel do Menu")]
+    [Header("Painéis")]
+    [Tooltip("Painel do menu inicial (Play/Exit).")]
     public GameObject painelMenu;
+
+    [Tooltip("Painel do menu de pausa (Continuar/Reiniciar/Sair).")]
+    public GameObject painelPausa;
 
     private bool jogoIniciado;
     private bool jogoPausado;
@@ -19,6 +24,8 @@ public class MenuManager : MonoBehaviour
 
     void Start()
     {
+        if (painelPausa != null) painelPausa.SetActive(false);
+
         if (painelMenu == null)
         {
             Debug.LogWarning("MenuManager: 'Painel Menu' está vazio; o jogo vai começar sem menu.", this);
@@ -37,6 +44,8 @@ public class MenuManager : MonoBehaviour
 
         painelMenu.SetActive(true);
         Time.timeScale = 0f;
+
+        Debug.Log($"MenuManager.Start: timeScale={Time.timeScale}", this);
     }
 
     void Update()
@@ -62,18 +71,48 @@ public class MenuManager : MonoBehaviour
     public void JogarOuContinuar()
     {
         if (painelMenu != null) painelMenu.SetActive(false);
+        if (painelPausa != null) painelPausa.SetActive(false);
+
         Time.timeScale = 1f;
         jogoIniciado = true;
         jogoPausado = false;
+
+        Debug.Log($"MenuManager.JogarOuContinuar: timeScale={Time.timeScale}, painelMenu={(painelMenu != null && painelMenu.activeSelf)}, painelPausa={(painelPausa != null && painelPausa.activeSelf)}", this);
     }
 
     public void Pausar()
     {
-        if (painelMenu == null) return;
+        if (!jogoIniciado) return;
 
-        painelMenu.SetActive(true);
+        if (painelPausa == null)
+        {
+            Debug.LogWarning("MenuManager: 'Painel Pausa' está vazio; não é possível pausar.", this);
+            return;
+        }
+
+        painelPausa.SetActive(true);
         Time.timeScale = 0f;
         jogoPausado = true;
+
+        Debug.Log($"MenuManager.Pausar: timeScale={Time.timeScale}", this);
+    }
+
+    /// <summary>
+    /// Reinicia o jogo do zero: moedas, pontos, estrelas, fases concluídas,
+    /// personagens desbloqueados e personagem selecionado.
+    /// </summary>
+    public void ReiniciarJogo()
+    {
+        Time.timeScale = 1f;
+
+        PlayerPrefs.DeleteAll();
+
+        if (GerenciadorDeJogo.Instancia != null)
+            GerenciadorDeJogo.Instancia.ZerarProgresso();
+
+        PlayerPrefs.Save();
+
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void Sair()

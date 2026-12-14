@@ -299,7 +299,7 @@ public class GerenciadorDeJogo : MonoBehaviour
 
                 if (tempoRestanteDaFase <= 0f)
                 {
-                    FalharFase();
+                    RecomecarFase();
                     return;
                 }
             }
@@ -500,6 +500,13 @@ public class GerenciadorDeJogo : MonoBehaviour
         AoMudarCombo?.Invoke();
         AoMudarProgresso?.Invoke();
         AoFalharFase?.Invoke();
+    }
+
+    /// <summary>Reinicia a fase atual quando o tempo acaba.</summary>
+    private void RecomecarFase()
+    {
+        GerenciadorDeFases fases = FindAnyObjectByType<GerenciadorDeFases>();
+        if (fases != null) fases.RecomecarFaseAtual();
     }
 
     // ============================ COMBO E ESTRELAS =============================

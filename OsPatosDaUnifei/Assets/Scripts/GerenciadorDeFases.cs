@@ -346,6 +346,12 @@ public class GerenciadorDeFases : MonoBehaviour
         }
     }
 
+    /// <summary>Recomeça a fase atual do zero (usado quando o tempo acaba).</summary>
+    public void RecomecarFaseAtual()
+    {
+        ComecarFase(faseAtual);
+    }
+
     void QuandoCompletarFase()
     {
         if (trocandoDeFase) return;
