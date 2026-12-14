@@ -17,6 +17,23 @@ public static class ArteProcedural
         "..KKKKKKK.."
     };
 
+    // Mesmo estilo da tecla E, mas com o símbolo Quadrado (botão oeste)
+    // do controle, para o indicador trocar sozinho quando há Gamepad.
+    private static readonly string[] arteTeclaQuadrado = new string[]
+    {
+        "..KKKKKKK..",
+        ".KWWWWWWWK.",
+        "KWWRRRRRWWK",
+        "KWWRWWWRWWK",
+        "KWWRWWWRWWK",
+        "KWWRWWWRWWK",
+        "KWWRRRRRWWK",
+        "KWWWWWWWWWK",
+        "KOOOOOOOOOK",
+        ".KOOOOOOOK.",
+        "..KKKKKKK.."
+    };
+
     public static Color32 CorDoChar(char c)
     {
         switch (c)
@@ -80,6 +97,11 @@ public static class ArteProcedural
         }
 
         sr.sortingOrder = 32000;
+    }
+
+    public static Sprite CriarSpriteTeclaQuadrado(float pixelsPorUnidade = 16f)
+    {
+        return Criar(arteTeclaQuadrado, pixelsPorUnidade);
     }
 
     public static GameObject CriarIndicadorTeclaE(Transform pai, Vector3 offsetLocal, float pixelsPorUnidade = 16f)

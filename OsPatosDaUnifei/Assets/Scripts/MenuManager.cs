@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class MenuManager : MonoBehaviour
@@ -45,27 +44,44 @@ public class MenuManager : MonoBehaviour
         painelMenu.SetActive(true);
         Time.timeScale = 0f;
 
+        // O controle precisa de um botão focado para navegar e confirmar com X.
+        ControlesJogo.SelecionarBotao(painelMenu);
+
         Debug.Log($"MenuManager.Start: timeScale={Time.timeScale}", this);
     }
 
     void Update()
     {
-        if (!jogoIniciado || Keyboard.current == null) return;
-
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (!jogoIniciado)
         {
-            // Se a loja ou a seleção de personagens estiver aberta, o Esc
-            // pertence a elas: fecha só elas, sem abrir a pausa.
-            LojaInteracao loja = FindAnyObjectByType<LojaInteracao>(FindObjectsInactive.Include);
-            SelecaoPersonagensUI selecao = FindAnyObjectByType<SelecaoPersonagensUI>(FindObjectsInactive.Include);
-
-            if ((loja != null && loja.EstaAberta) ||
-                (selecao != null && selecao.EstaAberta))
-                return;
-
-            if (jogoPausado) JogarOuContinuar();
-            else Pausar();
+            // Mantém o Play focado para teclado (Enter) e controle (X).
+            ControlesJogo.GarantirSelecao(painelMenu);
+            return;
         }
+
+        // Se a pausa está aberta e o foco se perdeu (ex.: ao fechar a seleção
+        // de personagens por cima dela), devolve o foco ao botão da pausa.
+        if (jogoPausado)
+        {
+            SelecaoPersonagensUI selecaoAberta = FindAnyObjectByType<SelecaoPersonagensUI>(FindObjectsInactive.Include);
+            if (selecaoAberta == null || !selecaoAberta.EstaAberta)
+                ControlesJogo.GarantirSelecao(painelPausa);
+        }
+
+        // Esc (teclado), Options/Start ou Círculo (controle).
+        if (!ControlesJogo.ApertouPausaOuVoltar()) return;
+
+        // Se a loja ou a seleção de personagens estiver aberta, o Esc/Círculo
+        // pertence a elas: fecha só elas, sem abrir a pausa.
+        LojaInteracao loja = FindAnyObjectByType<LojaInteracao>(FindObjectsInactive.Include);
+        SelecaoPersonagensUI selecao = FindAnyObjectByType<SelecaoPersonagensUI>(FindObjectsInactive.Include);
+
+        if ((loja != null && loja.EstaAberta) ||
+            (selecao != null && selecao.EstaAberta))
+            return;
+
+        if (jogoPausado) JogarOuContinuar();
+        else Pausar();
     }
 
     public void JogarOuContinuar()
@@ -76,6 +92,10 @@ public class MenuManager : MonoBehaviour
         Time.timeScale = 1f;
         jogoIniciado = true;
         jogoPausado = false;
+
+        // O mesmo X/Enter que confirmou o botão não pode virar ação de jogo agora.
+        ControlesJogo.BloquearAcoesDeJogoNesteFrame();
+        ControlesJogo.LimparSelecao();
 
         Debug.Log($"MenuManager.JogarOuContinuar: timeScale={Time.timeScale}, painelMenu={(painelMenu != null && painelMenu.activeSelf)}, painelPausa={(painelPausa != null && painelPausa.activeSelf)}", this);
     }
@@ -93,6 +113,7 @@ public class MenuManager : MonoBehaviour
         painelPausa.SetActive(true);
         Time.timeScale = 0f;
         jogoPausado = true;
+        ControlesJogo.SelecionarBotao(painelPausa);
 
         Debug.Log($"MenuManager.Pausar: timeScale={Time.timeScale}", this);
     }

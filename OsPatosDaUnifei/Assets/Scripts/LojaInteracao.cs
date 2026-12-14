@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
 public class LojaInteracao : MonoBehaviour
@@ -13,7 +12,7 @@ public class LojaInteracao : MonoBehaviour
 
     [SerializeField] private GameObject indicadorInteracao;
 
-    [Header("Tecla [E] Procedural")]
+    [Header("Indicador (E no teclado / Quadrado no controle)")]
     [SerializeField] private Vector3 offsetIndicador = new Vector3(0f, 1.8f, 0f);
     [SerializeField] private float pixelsPorUnidade = 16f;
     [SerializeField] private float amplitudeFlutuar = 0.08f;
@@ -33,6 +32,12 @@ public class LojaInteracao : MonoBehaviour
     private Player player;
     private Collider2D zona;
 
+    private SpriteRenderer spriteIndicador;
+    private Sprite spriteIndicadorTeclado;
+    private Sprite spriteIndicadorControle;
+    private bool indicadorEstaComIconeDeControle;
+    private bool indicadorSpriteConfigurado;
+
     private void Start()
     {
         if (painelLoja != null) painelLoja.SetActive(false);
@@ -46,6 +51,7 @@ public class LojaInteracao : MonoBehaviour
         {
             posicaoBaseIndicador = indicadorInteracao.transform.localPosition;
             indicadorInteracao.SetActive(false);
+            ConfigurarSpriteIndicador();
         }
 
         zona = GetComponent<Collider2D>();
@@ -60,6 +66,8 @@ public class LojaInteracao : MonoBehaviour
 
         EstaAberta = false;
         Time.timeScale = 1f;
+        ControlesJogo.BloquearAcoesDeJogoNesteFrame();
+        ControlesJogo.LimparSelecao();
 
         if (painelLoja != null) painelLoja.SetActive(false);
 
@@ -68,6 +76,7 @@ public class LojaInteracao : MonoBehaviour
 
     private void Update()
     {
+        AtualizarIconeIndicador();
         AtualizarDeteccao();
 
         if (indicadorInteracao != null && indicadorInteracao.activeSelf)
@@ -76,19 +85,55 @@ public class LojaInteracao : MonoBehaviour
             indicadorInteracao.transform.localPosition = posicaoBaseIndicador + new Vector3(0f, deslocamentoY, 0f);
         }
 
-        if (Keyboard.current == null) return;
-
-        if (Keyboard.current.eKey.wasPressedThisFrame)
+        // E (teclado) ou Quadrado (controle) abre/fecha a loja.
+        if (ControlesJogo.ApertouInteragirLoja())
         {
             if (EstaAberta) FecharLoja();
             else if (playerPerto && Time.timeScale > 0f) AbrirLoja();
         }
 
-        if (Keyboard.current.escapeKey.wasPressedThisFrame && EstaAberta)
+        if (!EstaAberta) return;
+
+        SelecaoPersonagensUI selecao = FindAnyObjectByType<SelecaoPersonagensUI>(FindObjectsInactive.Include);
+        if (selecao != null && selecao.EstaAberta) return;
+
+        // Esc (teclado) ou Círculo (controle) fecha a loja.
+        if (ControlesJogo.ApertouVoltar())
         {
-            SelecaoPersonagensUI selecao = FindAnyObjectByType<SelecaoPersonagensUI>(FindObjectsInactive.Include);
-            if (selecao == null || !selecao.EstaAberta) FecharLoja();
+            FecharLoja();
+            return;
         }
+
+        // Mantém um botão focado para o controle comprar/navegar com X e D-pad.
+        ControlesJogo.GarantirSelecao(painelLoja, "Button1", "Button2", "Button3");
+    }
+
+    /// <summary>
+    /// Guarda o desenho original (E) e cria o desenho de Quadrado. O indicador
+    /// troca sozinho quando um Gamepad é conectado ou desconectado.
+    /// </summary>
+    private void ConfigurarSpriteIndicador()
+    {
+        if (indicadorInteracao == null) return;
+
+        spriteIndicador = indicadorInteracao.GetComponentInChildren<SpriteRenderer>(true);
+        if (spriteIndicador == null) return;
+
+        spriteIndicadorTeclado = spriteIndicador.sprite;
+        spriteIndicadorControle = ArteProcedural.CriarSpriteTeclaQuadrado(pixelsPorUnidade);
+        indicadorSpriteConfigurado = true;
+        AtualizarIconeIndicador(true);
+    }
+
+    private void AtualizarIconeIndicador(bool forcar = false)
+    {
+        if (!indicadorSpriteConfigurado || spriteIndicador == null) return;
+
+        bool controle = ControlesJogo.ControleConectado();
+        if (!forcar && controle == indicadorEstaComIconeDeControle) return;
+
+        indicadorEstaComIconeDeControle = controle;
+        spriteIndicador.sprite = controle ? spriteIndicadorControle : spriteIndicadorTeclado;
     }
 
     private void AtualizarDeteccao()
@@ -143,9 +188,11 @@ public class LojaInteracao : MonoBehaviour
 
         EstaAberta = true;
         Time.timeScale = 0f;
+        ControlesJogo.BloquearAcoesDeJogoNesteFrame();
         painelLoja.SetActive(true);
         AlternarHUDs(false);
         AtualizarIndicador();
+        ControlesJogo.SelecionarBotao(painelLoja, "Button1", "Button2", "Button3");
     }
 
     public void FecharLoja()
@@ -154,6 +201,9 @@ public class LojaInteracao : MonoBehaviour
         // tiver sido aberta por outro script.
         EstaAberta = false;
         Time.timeScale = 1f;
+        ControlesJogo.BloquearAcoesDeJogoNesteFrame();
+        ControlesJogo.LimparSelecao();
+
         if (painelLoja != null) painelLoja.SetActive(false);
         AlternarHUDs(true);
         AtualizarIndicador();

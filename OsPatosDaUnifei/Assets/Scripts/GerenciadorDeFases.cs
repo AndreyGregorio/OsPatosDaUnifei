@@ -348,29 +348,31 @@ public class GerenciadorDeFases : MonoBehaviour
     void Update()
     {
         if (Time.timeScale <= 0f) return;
-        if (Keyboard.current == null) return;
 
-        
-        
-        if (atalhoDeTestePulaFase && Keyboard.current.f9Key.wasPressedThisFrame)
+        Keyboard teclado = Keyboard.current;
+        if (teclado != null)
         {
-            Debug.Log("[Teste] Pulando para a próxima fase com F9.");
-            ComecarFase(faseAtual + 1);
-            return;
+            // Atalhos de teste continuam só no teclado.
+            if (atalhoDeTestePulaFase && teclado.f9Key.wasPressedThisFrame)
+            {
+                Debug.Log("[Teste] Pulando para a próxima fase com F9.");
+                ComecarFase(faseAtual + 1);
+                return;
+            }
+
+            if (atalhoDeTesteFaseDoLago && teclado.f10Key.wasPressedThisFrame)
+            {
+                int indice = IndiceDaPrimeiraFaseDoLago();
+                Debug.Log($"[Teste] Pulando para a fase do lago (fase {indice + 1}) com F10.");
+                ComecarFase(indice);
+                return;
+            }
         }
 
-        if (atalhoDeTesteFaseDoLago && Keyboard.current.f10Key.wasPressedThisFrame)
+        // R (teclado) ou Quadrado (controle) tenta a fase de novo depois de falhar.
+        if (gerenciador != null && gerenciador.UltimaFaseFalhou && ControlesJogo.ApertouRecolherComida())
         {
-            int indice = IndiceDaPrimeiraFaseDoLago();
-            Debug.Log($"[Teste] Pulando para a fase do lago (fase {indice + 1}) com F10.");
-            ComecarFase(indice);
-            return;
-        }
-
-        
-        if (gerenciador != null && gerenciador.UltimaFaseFalhou && Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            Debug.Log("[Fase] Tentando de novo com R.");
+            Debug.Log("[Fase] Tentando de novo com R/Quadrado.");
             ComecarFase(faseAtual);
         }
     }
@@ -819,7 +821,7 @@ public class GerenciadorDeFases : MonoBehaviour
     {
         if (config != null && config.tipo == TipoDeFase.LevarPatosAoLago)
         {
-            return "Fase {0} - Aperte S nos patos e leve a fila ao lago: faltam {3}";
+            return "Fase {0} - Aperte S (ou Quadrado) nos patos e leve a fila ao lago: faltam {3}";
         }
 
         if (config != null && config.tipo == TipoDeFase.AlimentarSemFim)
@@ -827,7 +829,7 @@ public class GerenciadorDeFases : MonoBehaviour
             return "Fase {0} - Modo livre: alimente os patos à vontade";
         }
 
-        return "Fase {0} - Alimente os patos com F: faltam {3}";
+        return "Fase {0} - Alimente os patos com F (ou X): faltam {3}";
     }
 
     int IndiceDaPrimeiraFaseDoLago()

@@ -545,7 +545,7 @@ public class MoedasUI : MonoBehaviour
 
         if (textoFimLinha != null)
         {
-            textoFimLinha.text = "Aperte R para tentar de novo.";
+            textoFimLinha.text = "Aperte R (ou Quadrado) para tentar de novo.";
         }
 
         if (textoFimRecorde != null)

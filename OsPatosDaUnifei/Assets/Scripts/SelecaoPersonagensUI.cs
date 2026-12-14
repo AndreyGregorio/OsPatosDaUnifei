@@ -18,6 +18,16 @@ public class SelecaoPersonagensUI : MonoBehaviour
     private TMP_Text textoDica;
     private Button botaoPadrao;
 
+    // Card de informações (nome/aviso/dicas) criado fora do painel escalado,
+    // para o texto ficar legível e com fundo de alto contraste.
+    private GameObject painelInfo;
+    private const float AlturaInfo = 232f;
+    private static readonly Color CorFundoInfo = new Color(1f, 0.92f, 0.78f, 0.98f);
+    private static readonly Color CorBordaInfo = new Color(0.30f, 0.16f, 0.08f, 0.98f);
+    private static readonly Color CorNomeInfo = new Color(0.23f, 0.12f, 0.06f, 1f);
+    private static readonly Color CorAvisoInfo = new Color(0.42f, 0.10f, 0.06f, 1f);
+    private static readonly Color CorDicaInfo = new Color(0.28f, 0.17f, 0.09f, 1f);
+
     [Header("Flash (opcional)")]
     [SerializeField] private Image flash;
 
@@ -55,6 +65,8 @@ public class SelecaoPersonagensUI : MonoBehaviour
     {
         aberto = false;
 
+        if (painelInfo != null) painelInfo.SetActive(false);
+
         if (pausado)
         {
             Time.timeScale = timeScaleAnterior;
@@ -72,10 +84,10 @@ public class SelecaoPersonagensUI : MonoBehaviour
         if (teclado == null && controle == null) return;
 
         bool esquerda = (teclado != null && (teclado.leftArrowKey.wasPressedThisFrame || teclado.aKey.wasPressedThisFrame)) ||
-                        (controle != null && controle.dpad.left.wasPressedThisFrame);
+                        (controle != null && (controle.dpad.left.wasPressedThisFrame || controle.leftStick.left.wasPressedThisFrame));
 
         bool direita = (teclado != null && (teclado.rightArrowKey.wasPressedThisFrame || teclado.dKey.wasPressedThisFrame)) ||
-                       (controle != null && controle.dpad.right.wasPressedThisFrame);
+                       (controle != null && (controle.dpad.right.wasPressedThisFrame || controle.leftStick.right.wasPressedThisFrame));
 
         bool confirmar = (teclado != null && (teclado.enterKey.wasPressedThisFrame || teclado.numpadEnterKey.wasPressedThisFrame)) ||
                          (controle != null && controle.buttonSouth.wasPressedThisFrame);
@@ -83,7 +95,8 @@ public class SelecaoPersonagensUI : MonoBehaviour
         bool fechar = (teclado != null && teclado.escapeKey.wasPressedThisFrame) ||
                       (controle != null && controle.buttonEast.wasPressedThisFrame);
 
-        bool padrao = teclado != null && teclado.spaceKey.wasPressedThisFrame;
+        bool padrao = (teclado != null && teclado.spaceKey.wasPressedThisFrame) ||
+                      (controle != null && controle.buttonWest.wasPressedThisFrame);
 
         if (esquerda) Mover(-1);
         else if (direita) Mover(1);
@@ -137,6 +150,10 @@ public class SelecaoPersonagensUI : MonoBehaviour
 
         aberto = true;
 
+        // A seleção usa o próprio controle (D-pad/X/Círculo). Limpa o foco de
+        // botões de menus anteriores para o X não clicar em algo por trás.
+        ControlesJogo.LimparSelecao();
+
         if (!pausado)
         {
             timeScaleAnterior = Time.timeScale;
@@ -145,12 +162,24 @@ public class SelecaoPersonagensUI : MonoBehaviour
         }
 
         PrepararSelecao();
+
+        if (painelInfo != null)
+        {
+            painelInfo.SetActive(true);
+            painelInfo.transform.SetAsLastSibling();
+        }
     }
 
     public void Fechar()
     {
         aberto = false;
 
+        // O X/Círculo/Quadrado usado para fechar não pode virar ação de jogo
+        // nem abrir a pausa no mesmo quadro.
+        ControlesJogo.BloquearAcoesDeJogoNesteFrame();
+        ControlesJogo.LimparSelecao();
+
+        if (painelInfo != null) painelInfo.SetActive(false);
         if (painel != null) painel.SetActive(false);
 
         gameObject.SetActive(false);
@@ -201,65 +230,128 @@ public class SelecaoPersonagensUI : MonoBehaviour
     {
         if (painel == null) return;
 
-        if (textoNome == null)
-            textoNome = CriarTexto("TextoNomeSelecao", new Vector2(0f, -35f), new Vector2(800f, 70f), 42f);
+        GarantirPainelInfo();
+        if (painelInfo == null) return;
 
-        if (textoAviso == null)
-            textoAviso = CriarTexto("TextoAvisoSelecao", new Vector2(0f, -70f), new Vector2(900f, 45f), 26f);
+        if (textoNome == null) textoNome = CriarTextoInfo("TextoNomeSelecao");
+        if (textoAviso == null) textoAviso = CriarTextoInfo("TextoAvisoSelecao");
+        if (textoDica == null) textoDica = CriarTextoInfo("TextoDicaSelecao");
 
-        if (textoDica == null)
-            textoDica = CriarTexto("TextoDicaSelecao", new Vector2(0f, -105f), new Vector2(1000f, 40f), 22f);
+        EstilizarTextoInfo(textoNome, 8f, 58f, 42f, CorNomeInfo, FontStyles.Bold);
+        EstilizarTextoInfo(textoAviso, 68f, 36f, 28f, CorAvisoInfo, FontStyles.Bold);
+        EstilizarTextoInfo(textoDica, 108f, 30f, 21f, CorDicaInfo, FontStyles.Normal);
 
         CriarBotaoPadrao();
     }
 
-    private TMP_Text CriarTexto(string nome, Vector2 posicao, Vector2 tamanho, float fonte)
+    /// <summary>
+    /// Cria um card de informações (fundo creme + borda escura) no Canvas da
+    /// seleção, fora do painel que é escalado. Assim o texto não fica minúsculo
+    /// nem precisa ser lido direto sobre o cenário.
+    /// </summary>
+    private void GarantirPainelInfo()
+    {
+        if (painelInfo != null) return;
+        if (painel == null) return;
+
+        Canvas canvas = painel.GetComponentInParent<Canvas>();
+        Transform pai = canvas != null ? canvas.transform : painel.transform;
+        if (pai == null) pai = painel.transform;
+
+        GameObject raiz = new GameObject("InfoSelecaoPersonagens", typeof(RectTransform), typeof(Image));
+        raiz.transform.SetParent(pai, false);
+        raiz.transform.SetAsLastSibling();
+
+        RectTransform rt = raiz.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.15f, 0f);
+        rt.anchorMax = new Vector2(0.85f, 0f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, 10f);
+        rt.sizeDelta = new Vector2(0f, AlturaInfo);
+        rt.localScale = Vector3.one;
+
+        Image borda = raiz.GetComponent<Image>();
+        borda.color = CorBordaInfo;
+        borda.raycastTarget = false;
+
+        GameObject fundo = new GameObject("Fundo", typeof(RectTransform), typeof(Image));
+        fundo.transform.SetParent(raiz.transform, false);
+
+        RectTransform rtFundo = fundo.GetComponent<RectTransform>();
+        rtFundo.anchorMin = Vector2.zero;
+        rtFundo.anchorMax = Vector2.one;
+        rtFundo.offsetMin = new Vector2(4f, 4f);
+        rtFundo.offsetMax = new Vector2(-4f, -4f);
+
+        Image imagemFundo = fundo.GetComponent<Image>();
+        imagemFundo.color = CorFundoInfo;
+        imagemFundo.raycastTarget = false;
+
+        painelInfo = raiz;
+        raiz.SetActive(false);
+    }
+
+    private TMP_Text CriarTextoInfo(string nome)
     {
         GameObject objeto = new GameObject(nome, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        objeto.transform.SetParent(painel.transform, false);
+        objeto.transform.SetParent(painelInfo.transform, false);
 
         TextMeshProUGUI texto = objeto.GetComponent<TextMeshProUGUI>();
-        texto.text = nome;
-        texto.fontSize = fonte;
+        texto.text = "";
         texto.alignment = TextAlignmentOptions.Center;
-        texto.color = Color.white;
+        texto.raycastTarget = false;
+        return texto;
+    }
+
+    private void EstilizarTextoInfo(TMP_Text texto, float topo, float altura, float fonte, Color cor, FontStyles estilo)
+    {
+        if (texto == null || painelInfo == null) return;
+
+        if (texto.transform.parent != painelInfo.transform)
+            texto.transform.SetParent(painelInfo.transform, false);
+
+        texto.fontSize = fonte;
+        texto.color = cor;
+        texto.fontStyle = estilo;
+        texto.alignment = TextAlignmentOptions.Center;
         texto.raycastTarget = false;
 
         RectTransform rt = texto.rectTransform;
-        rt.anchorMin = new Vector2(0.5f, 0f);
-        rt.anchorMax = new Vector2(0.5f, 0f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = posicao;
-        rt.sizeDelta = tamanho;
-
-        return texto;
+        rt.anchorMin = new Vector2(0.05f, 1f);
+        rt.anchorMax = new Vector2(0.95f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -topo);
+        rt.sizeDelta = new Vector2(0f, altura);
+        rt.localScale = Vector3.one;
     }
 
     private void CriarBotaoPadrao()
     {
-        if (botaoPadrao != null || painel == null) return;
+        if (botaoPadrao != null || painelInfo == null) return;
 
         GameObject objeto = new GameObject("BotaoPersonagemPadrao", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-        objeto.transform.SetParent(painel.transform, false);
+        objeto.transform.SetParent(painelInfo.transform, false);
 
         RectTransform rt = objeto.GetComponent<RectTransform>();
         rt.anchorMin = new Vector2(0.5f, 0f);
         rt.anchorMax = new Vector2(0.5f, 0f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -200f);
-        rt.sizeDelta = new Vector2(470f, 50f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, 10f);
+        rt.sizeDelta = new Vector2(620f, 46f);
 
         Image imagem = objeto.GetComponent<Image>();
-        imagem.color = new Color(0.15f, 0.15f, 0.15f, 0.95f);
+        imagem.color = new Color(0.24f, 0.13f, 0.07f, 0.98f);
+        imagem.raycastTarget = true;
 
         GameObject textoObjeto = new GameObject("Texto", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         textoObjeto.transform.SetParent(objeto.transform, false);
 
         TextMeshProUGUI texto = textoObjeto.GetComponent<TextMeshProUGUI>();
-        texto.text = "Aperte Space para usar personagem padrão";
-        texto.fontSize = 20f;
+        texto.text = "Espaço / Quadrado: usar personagem padrão";
+        texto.fontSize = 22f;
+        texto.fontStyle = FontStyles.Bold;
         texto.alignment = TextAlignmentOptions.Center;
-        texto.color = Color.white;
+        texto.color = new Color(1f, 0.96f, 0.86f, 1f);
         texto.raycastTarget = false;
 
         RectTransform rtTexto = texto.rectTransform;
@@ -269,6 +361,7 @@ public class SelecaoPersonagensUI : MonoBehaviour
         rtTexto.offsetMax = Vector2.zero;
 
         botaoPadrao = objeto.GetComponent<Button>();
+        botaoPadrao.targetGraphic = imagem;
         botaoPadrao.onClick.AddListener(UsarPersonagemPadrao);
     }
 
@@ -429,7 +522,7 @@ public class SelecaoPersonagensUI : MonoBehaviour
                             GerenciadorPersonagens.Instancia.EstaDesbloqueado(personagem);
 
             if (textoDica != null)
-                textoDica.text = "Setas: escolher   |   Enter: confirmar   |   C: fechar";
+                textoDica.text = "D-Pad/Setas: escolher  |  X/Enter: confirmar  |  Círculo/Esc: fechar";
 
             MostrarAviso(liberado ? "" : "Personagem bloqueado. Compre na loja.");
         }

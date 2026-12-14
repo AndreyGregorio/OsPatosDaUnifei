@@ -25,6 +25,7 @@ public class Player : MonoBehaviour
 
         // BUGFIX: com Sleep Mode = Start Awake, o corpo podia dormir parado e
         // ignorar o linearVelocity do FixedUpdate (animava, mas não andava).
+        // O mesmo vale para o corpo ficar "acordado" com o controle parado.
         rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
 
         direcaoOlhar = ParaQuatroDirecoes(direcaoInicial);
@@ -43,6 +44,11 @@ public class Player : MonoBehaviour
             .With("Down", "<Keyboard>/downArrow")
             .With("Left", "<Keyboard>/leftArrow")
             .With("Right", "<Keyboard>/rightArrow");
+
+        // Controle (PS5/DualSense ou qualquer Gamepad): analógico esquerdo e D-pad.
+        // O mesmo InputAction lê teclado e controle; quem estiver sendo usado manda.
+        moverAcao.AddBinding("<Gamepad>/leftStick");
+        moverAcao.AddBinding("<Gamepad>/dpad");
 
         
         moverAcao.Enable();

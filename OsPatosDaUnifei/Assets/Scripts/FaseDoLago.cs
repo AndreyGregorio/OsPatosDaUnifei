@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 
 
@@ -233,7 +232,8 @@ public class FaseDoLago : MonoBehaviour
 
         AtualizarConvite();
 
-        if (Keyboard.current != null && Keyboard.current.sKey.wasPressedThisFrame)
+        // S (teclado) ou Quadrado (controle) recruta o pato mais perto.
+        if (ControlesJogo.ApertouRecrutarPato())
         {
             TentarRecrutar();
         }

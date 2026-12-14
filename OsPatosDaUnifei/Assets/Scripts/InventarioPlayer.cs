@@ -85,7 +85,9 @@ public class InventarioPlayer : MonoBehaviour
             ultimaDirecao = rb.linearVelocity.normalized;
 
         Keyboard teclado = Keyboard.current;
-        if (teclado == null) return;
+        Gamepad controle = Gamepad.current;
+
+        if (teclado == null && controle == null) return;
 
         if (Time.time >= proximaChecagem)
         {
@@ -93,13 +95,20 @@ public class InventarioPlayer : MonoBehaviour
             TentarRecolherPerto();
         }
 
-        if (teclado.digit1Key.wasPressedThisFrame) Selecionar(TipoDeComida.Milho);
-        if (teclado.digit2Key.wasPressedThisFrame) Selecionar(TipoDeComida.Alface);
-        if (teclado.digit3Key.wasPressedThisFrame) Selecionar(TipoDeComida.Pao);
+        if (teclado != null)
+        {
+            if (teclado.digit1Key.wasPressedThisFrame) Selecionar(TipoDeComida.Milho);
+            if (teclado.digit2Key.wasPressedThisFrame) Selecionar(TipoDeComida.Alface);
+            if (teclado.digit3Key.wasPressedThisFrame) Selecionar(TipoDeComida.Pao);
+        }
 
-        if (teclado.fKey.wasPressedThisFrame) JogarComida();
+        // No controle, L1/R1 trocam o tipo de comida (o teclado continua com 1/2/3).
+        int troca = ControlesJogo.DirecaoDeTrocaDeComida();
+        if (troca != 0) TrocarTipoSelecionado(troca);
 
-        if (teclado.rKey.wasPressedThisFrame) TentarRecolherComR();
+        // F/X e R/Quadrado (teclado ou controle).
+        if (ControlesJogo.ApertouJogarComida()) JogarComida();
+        if (ControlesJogo.ApertouRecolherComida()) TentarRecolherComR();
     }
 
     void Selecionar(TipoDeComida tipo)
@@ -108,6 +117,14 @@ public class InventarioPlayer : MonoBehaviour
         tipoSelecionado = tipo;
         GerenciadorDeAudio.Instancia.TocarMoeda();
         Debug.Log($"Comida selecionada: {ComidaComTipo.NomeDe(tipo)} ({QuantidadeDe(tipo)} na mochila).");
+    }
+
+    void TrocarTipoSelecionado(int passo)
+    {
+        int total = System.Enum.GetValues(typeof(TipoDeComida)).Length;
+        int atual = (int)tipoSelecionado;
+        int proximo = ((atual + passo) % total + total) % total;
+        Selecionar((TipoDeComida)proximo);
     }
 
     void JogarComida()
@@ -120,7 +137,7 @@ public class InventarioPlayer : MonoBehaviour
         {
             GerenciadorDeAudio.Instancia.TocarErro();
             Debug.Log($"Mochila sem {ComidaComTipo.NomeDe(tipo)}! Pegue comida no mapa " +
-                      "(as teclas 1, 2 e 3 trocam o tipo que você joga).");
+                      "(teclas 1, 2 e 3 ou L1/R1 no controle trocam o tipo que você joga).");
             return;
         }
 
@@ -152,7 +169,7 @@ public class InventarioPlayer : MonoBehaviour
         {
             proximoAvisoRecolher = Time.time + 6f;
             NumeroFlutuante.Criar(PosicaoDoChao() + Vector2.up * 3f,
-                                  "R pega de volta",
+                                  "R ou Quadrado pega de volta",
                                   new Color(1f, 0.92f, 0.45f), 1.5f);
         }
 
@@ -270,6 +287,6 @@ public class InventarioPlayer : MonoBehaviour
         NumeroFlutuante.Criar(onde, "Mochila cheia!", new Color(1f, 0.85f, 0.35f), 1.8f);
 
         Debug.Log($"Mochila cheia de {ComidaComTipo.NomeDe(tipo)} ({capacidadeMaxima}). " +
-                  "Aperte R para recolher a comida do chão.");
+                  "Aperte R (ou Quadrado no controle) para recolher a comida do chão.");
     }
 }
