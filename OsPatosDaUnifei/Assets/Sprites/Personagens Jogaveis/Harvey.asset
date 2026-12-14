@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DadosPersonagem
   id: harvey
   nome: Harvey
-  preco: 60
+  preco: 10
   retrato: {fileID: -159449763330569832, guid: 6b9b4ff97d367d849bdb144141712ff2, type: 3}
-  animatorController: {fileID: 9100000, guid: 41f4e75254f1ab1439bea85b8ac2c246, type: 2}
+  animatorController: {fileID: 22100000, guid: c6c364330261bfa4ba6739795bfa7278, type: 2}
+  spriteLibrary: {fileID: 0}

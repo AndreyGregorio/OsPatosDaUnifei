@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DadosPersonagem
   id: robin
   nome: Robin
-  preco: 100
+  preco: 10
   retrato: {fileID: 4601652820241397072, guid: 4b46de439b9eb3c43b02a72377d9e5e0, type: 3}
-  animatorController: {fileID: 9100000, guid: 32058b62f1e394740bc626e595a3599e, type: 2}
+  animatorController: {fileID: 22100000, guid: 4fce0e4b7549f2c42a461559c09fec30, type: 2}
+  spriteLibrary: {fileID: 0}

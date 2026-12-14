@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using UnityEngine.U2D.Animation;
 using UnityEngine;
 
 public class GerenciadorPersonagens : MonoBehaviour
@@ -16,6 +17,9 @@ public class GerenciadorPersonagens : MonoBehaviour
 
     [Tooltip("Controller original do Player (usado pelo botão 'personagem padrão').")]
     [SerializeField] private RuntimeAnimatorController controllerPadrao;
+
+    [Tooltip("Sprite Library original do Player.")]
+    [SerializeField] private SpriteLibraryAsset spriteLibraryPadrao;
 
     public DadosPersonagem[] Personagens => personagens;
 
@@ -119,6 +123,10 @@ public class GerenciadorPersonagens : MonoBehaviour
         if (controllerPadrao == null) CapturarControllerPadrao();
 
         AplicarController(controllerPadrao);
+
+        Player jogador = FindAnyObjectByType<Player>();
+        if (jogador != null) AplicarSpriteLibrary(jogador, spriteLibraryPadrao);
+
         OnPersonagensAtualizados?.Invoke();
         AnimarTrocaDePersonagem(0.1f);
         Debug.Log("GerenciadorPersonagens: voltou ao personagem padrão.", this);
@@ -169,15 +177,24 @@ public class GerenciadorPersonagens : MonoBehaviour
         if (jogador == null) return;
 
         Animator animator = jogador.GetComponentInChildren<Animator>(true);
-        if (animator == null) return;
 
-        if (personagem.animatorController == null)
-        {
-            Debug.LogWarning($"GerenciadorPersonagens: '{personagem.nome}' está sem Animator Controller.", this);
-            return;
-        }
+        if (animator != null && personagem.animatorController != null)
+            animator.runtimeAnimatorController = personagem.animatorController;
 
-        animator.runtimeAnimatorController = personagem.animatorController;
+        AplicarSpriteLibrary(jogador, personagem.spriteLibrary);
+    }
+
+    private void AplicarSpriteLibrary(Player jogador, SpriteLibraryAsset asset)
+    {
+        if (jogador == null || asset == null) return;
+
+        SpriteLibrary library = jogador.GetComponentInChildren<SpriteLibrary>(true);
+        if (library == null) library = jogador.gameObject.AddComponent<SpriteLibrary>();
+
+        library.spriteLibraryAsset = asset;
+
+        SpriteResolver resolver = jogador.GetComponentInChildren<SpriteResolver>(true);
+        if (resolver != null) resolver.SetCategoryAndLabel("Personagens", "IdleDown");
     }
 
     private IEnumerator PopDoPlayer(Transform alvo, float atraso)
