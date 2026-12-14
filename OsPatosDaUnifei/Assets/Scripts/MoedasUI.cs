@@ -337,7 +337,7 @@ public class MoedasUI : MonoBehaviour
         if (textoRelogio == null || gerenciador == null) return;
 
         bool temLimite = gerenciador.TemLimiteDeTempo;
-        bool mostrar = (gerenciador.usarCronometro || temLimite) && gerenciador.FaseEstaRodando;
+        bool mostrar = !gerenciador.FaseLivre && (gerenciador.usarCronometro || temLimite) && gerenciador.FaseEstaRodando;
 
         if (textoRelogio.gameObject.activeSelf != mostrar)
         {

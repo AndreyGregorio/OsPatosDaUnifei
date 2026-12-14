@@ -59,6 +59,7 @@ public class IconeDeFome : MonoBehaviour
         }
         else
         {
+            tempoSatisfeito = -1f;
             desenho.enabled = true;
             desenho.sprite = DesenhoFome();
             transform.localScale = Vector3.one * escalaLocal;

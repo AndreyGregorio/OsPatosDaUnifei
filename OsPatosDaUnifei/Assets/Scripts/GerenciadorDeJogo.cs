@@ -245,6 +245,7 @@ public class GerenciadorDeJogo : MonoBehaviour
     [SerializeField] private float metaDeTresEstrelasDaFase;
     [SerializeField] private string objetivoDaFase = "";
     [SerializeField] private bool ultimaFaseFalhou;
+    private bool faseLivre;
 
     private const string CHAVE_ESTRELAS_TOTAIS = "UnifeiDucks_EstrelasTotais";
     private const string CHAVE_ESTRELAS_FASE = "UnifeiDucks_EstrelasFase";
@@ -281,9 +282,10 @@ public class GerenciadorDeJogo : MonoBehaviour
     public float TempoRestanteDaFase => tempoRestanteDaFase;
     public string ObjetivoDaFase => objetivoDaFase;
     public bool UltimaFaseFalhou => ultimaFaseFalhou;
+    public bool FaseLivre => faseLivre;
 
     // O tempo só é medido se houver cronômetro ou limite de tempo.
-    private bool MedeTempo => usarCronometro || tempoLimiteDaFase > 0f;
+    private bool MedeTempo => !faseLivre && (usarCronometro || tempoLimiteDaFase > 0f);
 
     // ================================ CICLO DE VIDA ============================
 
@@ -354,7 +356,7 @@ public class GerenciadorDeJogo : MonoBehaviour
 
     public void IniciarFase(int numeroDaFase, int totalDePatos,
                             float tempoLimite = 0f, string objetivo = null,
-                            float metaTresEstrelas = 0f)
+                            float metaTresEstrelas = 0f, bool modoLivre = false)
     {
         faseAtual = Mathf.Max(1, numeroDaFase);
         patosNaFase = Mathf.Max(0, totalDePatos);
@@ -367,6 +369,7 @@ public class GerenciadorDeJogo : MonoBehaviour
         combo = 0;
         multiplicador = 1;
         FaseEstaRodando = true;
+        faseLivre = modoLivre;
 
         // BUGFIX: limpa o resultado anterior para a UI não mostrar dados velhos.
         ultimasEstrelas = 0;
@@ -404,11 +407,11 @@ public class GerenciadorDeJogo : MonoBehaviour
         }
 
         int ganhoDoBonus = GanharPontos(bonusPorPatoSatisfeito);
-        AdicionarMoedas(moedasPorPatoSatisfeito);
+        if (!faseLivre) AdicionarMoedas(moedasPorPatoSatisfeito);
 
         AoMudarProgresso?.Invoke();
 
-        if (patosNaFase > 0 && patosResolvidos >= patosNaFase)
+        if (!faseLivre && patosNaFase > 0 && patosResolvidos >= patosNaFase)
         {
             TerminarFase();
         }
@@ -436,7 +439,7 @@ public class GerenciadorDeJogo : MonoBehaviour
 
         AoMudarProgresso?.Invoke();
 
-        if (patosNaFase > 0 && patosResolvidos >= patosNaFase)
+        if (!faseLivre && patosNaFase > 0 && patosResolvidos >= patosNaFase)
         {
             TerminarFase();
         }
@@ -445,6 +448,7 @@ public class GerenciadorDeJogo : MonoBehaviour
     private void TerminarFase()
     {
         if (!FaseEstaRodando) return; // impede conclusão dupla (bônus/estrelas repetidos)
+        if (faseLivre) return;
 
         FaseEstaRodando = false;
         ultimaFaseFalhou = false;

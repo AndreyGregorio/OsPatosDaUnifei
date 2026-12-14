@@ -35,6 +35,7 @@ public enum TipoDeFase
 {
     AlimentarPatos = 0,
     LevarPatosAoLago = 1,
+    AlimentarSemFim = 2,
 }
 
 
@@ -62,6 +63,9 @@ public class ConfiguracaoDeFase
 
     [Tooltip("Tempo para ganhar as 3 estrelas. 0 = usa a curva antiga do GerenciadorDeJogo.")]
     public float tempoTresEstrelas = 0f;
+
+    [Tooltip("Só para o Modo Livre: quantos milhos nascem a cada 1 minuto.")]
+    public int comidaDeRenovacao = 10;
 }
 
 public class GerenciadorDeFases : MonoBehaviour
@@ -213,6 +217,8 @@ public class GerenciadorDeFases : MonoBehaviour
     private bool jaAvisouAreaCheia;
     private GerenciadorDeJogo gerenciador;
     private FaseDoLago faseDoLago;
+    private bool faseLivre;
+    private Coroutine rotinaFaseLivre;
     private static Player jogadorCache;
 
     
@@ -249,6 +255,12 @@ public class GerenciadorDeFases : MonoBehaviour
             {
                 nome = "A caminho do lago", tipo = TipoDeFase.LevarPatosAoLago,
                 patos = 3, tempoLimite = 60f, tempoTresEstrelas = 45f,
+            },
+            new ConfiguracaoDeFase
+            {
+                nome = "Modo livre - patos à vontade", tipo = TipoDeFase.AlimentarSemFim,
+                patos = 10, porcoesPorPato = 1, comidaNoMapa = 30,
+                tempoLimite = 0f, tempoTresEstrelas = 0f, comidaDeRenovacao = 10,
             },
         };
     }
@@ -297,6 +309,13 @@ public class GerenciadorDeFases : MonoBehaviour
     {
         if (gerenciador != null) gerenciador.AoCompletarFase -= QuandoCompletarFase;
 
+        if (rotinaFaseLivre != null)
+        {
+            StopCoroutine(rotinaFaseLivre);
+            rotinaFaseLivre = null;
+        }
+        faseLivre = false;
+
         if (faseDoLago != null && faseDoLago.gameObject != null)
         {
             Destroy(faseDoLago.gameObject);
@@ -305,10 +324,10 @@ public class GerenciadorDeFases : MonoBehaviour
 
     void GarantirFases()
     {
-        if (versaoDasFases < 2)
+        if (versaoDasFases < 3)
         {
             fases = FasesPadrao();
-            versaoDasFases = 2;
+            versaoDasFases = 3;
             return;
         }
 
@@ -318,12 +337,12 @@ public class GerenciadorDeFases : MonoBehaviour
         }
     }
 
-    [ContextMenu("Aplicar 4 fases padrão (20/30/60/60)")]
+    [ContextMenu("Aplicar 5 fases padrão (4 + modo livre)")]
     void AplicarFasesPadrao()
     {
         fases = FasesPadrao();
-        versaoDasFases = 2;
-        Debug.Log("GerenciadorDeFases: 4 fases padrão aplicadas. Salve a cena (Ctrl+S).", this);
+        versaoDasFases = 3;
+        Debug.Log("GerenciadorDeFases: 5 fases padrão aplicadas. Salve a cena (Ctrl+S).", this);
     }
 
     void Update()
@@ -444,9 +463,46 @@ public class GerenciadorDeFases : MonoBehaviour
         return basePonto;
     }
 
+    IEnumerator RotinaFaseLivre(int indice, ConfiguracaoDeFase config)
+    {
+        WaitForSeconds espera = new WaitForSeconds(60f);
+
+        while (faseLivre && faseAtual == indice)
+        {
+            yield return espera;
+
+            if (!faseLivre || faseAtual != indice) yield break;
+
+            List<Pato> patos = new List<Pato>(Pato.Todos);
+            foreach (Pato pato in patos)
+            {
+                if (pato != null) pato.VoltarAFicarComFome();
+            }
+
+            int quantidade = Mathf.Max(0, config.comidaDeRenovacao);
+
+            for (int i = 0; i < quantidade; i++)
+            {
+                GameObject comidaNova = GerarObjetoAleatorio(comidaPrefab, raioDaChecagem);
+                if (comidaNova == null) continue;
+
+                ComidaDoMapa escolhida = SortearComida();
+                if (escolhida != null) ComidaComTipo.Marcar(comidaNova, escolhida.tipo);
+            }
+
+            Debug.Log($"[Fase livre] {patos.Count} pato(s) com fome de novo; +{quantidade} milho(s).");
+        }
+    }
+
     void IniciarFaseDeComida(int indice, ConfiguracaoDeFase config)
     {
-        patosDaFase = Mathf.Clamp(config.patos, 0, Mathf.Max(0, maximoDePatos));
+        bool modoLivre = config.tipo == TipoDeFase.AlimentarSemFim;
+
+        if (modoLivre)
+            patosDaFase = Mathf.Max(0, config.patos);
+        else
+            patosDaFase = Mathf.Clamp(config.patos, 0, Mathf.Max(0, maximoDePatos));
+
         porcoesDaFase = Mathf.Max(1, config.porcoesPorPato);
         comidaDaFase = Mathf.Clamp(config.comidaNoMapa, 0, Mathf.Max(0, maximoDeComidaNoMapa));
 
@@ -505,7 +561,7 @@ public class GerenciadorDeFases : MonoBehaviour
                 pato.porcoesComidas = 0;
                 pato.satisfeito = false;
 
-                AplicarEspecie(pato, SortearEspecie());
+                AplicarEspecie(pato, modoLivre ? EspecieComum() : SortearEspecie());
             }
         }
 
@@ -522,12 +578,21 @@ public class GerenciadorDeFases : MonoBehaviour
         }
 
         gerenciador.IniciarFase(indice + 1, patosDaFase,
-                                config.tempoLimite, ObjetivoDa(config), config.tempoTresEstrelas);
+                                config.tempoLimite, ObjetivoDa(config), config.tempoTresEstrelas,
+                                modoLivre);
 
         Debug.Log($"===== FASE {indice + 1} ({config.nome}) =====");
         Debug.Log($"{patosDaFase} pato(s) | {porcoesDaFase} porção(ões) por pato | " +
                   $"{comidaDaFase} milho(s) no mapa" +
-                  (config.tempoLimite > 0f ? $" | {config.tempoLimite:0}s de limite" : ""));
+                  (config.tempoLimite > 0f ? $" | {config.tempoLimite:0}s de limite" : "") +
+                  (modoLivre ? " | MODO LIVRE (sem tempo, sem moedas)" : ""));
+
+        if (modoLivre)
+        {
+            faseLivre = true;
+            if (rotinaFaseLivre != null) StopCoroutine(rotinaFaseLivre);
+            rotinaFaseLivre = StartCoroutine(RotinaFaseLivre(indice, config));
+        }
     }
 
     
@@ -661,6 +726,18 @@ public class GerenciadorDeFases : MonoBehaviour
         return especies[especies.Length - 1];
     }
 
+    EspecieDePato EspecieComum()
+    {
+        if (especies == null || especies.Length == 0) return null;
+
+        for (int i = 0; i < especies.Length; i++)
+        {
+            if (especies[i] != null && especies[i].nome == "Comum") return especies[i];
+        }
+
+        return especies[0];
+    }
+
     ComidaDoMapa SortearComida()
     {
         if (comidas == null || comidas.Length == 0) return null;
@@ -745,6 +822,11 @@ public class GerenciadorDeFases : MonoBehaviour
             return "Fase {0} - Aperte S nos patos e leve a fila ao lago: faltam {3}";
         }
 
+        if (config != null && config.tipo == TipoDeFase.AlimentarSemFim)
+        {
+            return "Fase {0} - Modo livre: alimente os patos à vontade";
+        }
+
         return "Fase {0} - Alimente os patos com F: faltam {3}";
     }
 
@@ -765,6 +847,13 @@ public class GerenciadorDeFases : MonoBehaviour
     
     void LimparFase()
     {
+        if (rotinaFaseLivre != null)
+        {
+            StopCoroutine(rotinaFaseLivre);
+            rotinaFaseLivre = null;
+        }
+        faseLivre = false;
+
         if (faseDoLago != null)
         {
             

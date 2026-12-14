@@ -470,6 +470,26 @@ public class Pato : MonoBehaviour
         MostrarFeedback("+" + ganhoDoBonus, corDoBonus, 14, true);
     }
 
+    /// <summary>Faz o pato voltar a ficar com fome (usado na fase livre, a cada 60 s).</summary>
+    public void VoltarAFicarComFome()
+    {
+        satisfeito = false;
+        foiEmbora = false;
+        porcoesComidas = 0;
+        alvoComida = null;
+        alvoAtual = null;
+        comidaIgnorada = null;
+        estaComendo = false;
+        tempoEmpacado = 0f;
+        menorDistancia = float.MaxValue;
+        direcaoMovimento = Vector2.zero;
+        nascimento = Time.time;
+
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+
+        AplicarCorDaEspecie();
+    }
+
     
     
     
