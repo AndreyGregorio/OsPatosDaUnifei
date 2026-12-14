@@ -1395,8 +1395,7 @@ MonoBehaviour:
   intervaloDeChecagem: 0.12
   permitirRecolherComidaJogada: 1
   raioDeRecolhimentoJogada: 5.5
-  tempoParaDevolverComidaJogada: 4
-  devolverComidaJogadaSozinha: 1
+  tempoDeProtecaoDaComidaJogada: 0
 --- !u!114 &581385436
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3974,8 +3973,7 @@ MonoBehaviour:
   intervaloDeChecagem: 0.12
   permitirRecolherComidaJogada: 1
   raioDeRecolhimentoJogada: 5.5
-  tempoParaDevolverComidaJogada: 4
-  devolverComidaJogadaSozinha: 1
+  tempoDeProtecaoDaComidaJogada: 0
 --- !u!114 &1414423658
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36496,8 +36494,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 27.6, y: -18.142}
-  m_SizeDelta: {x: 6.8569, y: 13.7166}
+  m_AnchoredPosition: {x: 15.29, y: -16.14}
+  m_SizeDelta: {x: 31.029, y: 13.7166}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1489159275
 MonoBehaviour:
@@ -36585,7 +36583,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 1.5449829, z: 181.95093, w: 17.837406}
+  m_margin: {x: 30.835754, y: 14.367563, z: 29.69177, w: 12.247074}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -36968,8 +36966,7 @@ MonoBehaviour:
   intervaloDeChecagem: 0.12
   permitirRecolherComidaJogada: 1
   raioDeRecolhimentoJogada: 5.5
-  tempoParaDevolverComidaJogada: 4
-  devolverComidaJogadaSozinha: 1
+  tempoDeProtecaoDaComidaJogada: 0
 --- !u!114 &1642047844
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38195,8 +38192,7 @@ MonoBehaviour:
   intervaloDeChecagem: 0.12
   permitirRecolherComidaJogada: 1
   raioDeRecolhimentoJogada: 5.5
-  tempoParaDevolverComidaJogada: 4
-  devolverComidaJogadaSozinha: 1
+  tempoDeProtecaoDaComidaJogada: 0
 --- !u!114 &1877572890
 MonoBehaviour:
   m_ObjectHideFlags: 0
