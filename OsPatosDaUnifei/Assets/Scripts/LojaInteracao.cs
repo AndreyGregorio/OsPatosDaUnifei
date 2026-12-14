@@ -165,7 +165,7 @@ public class LojaInteracao : MonoBehaviour
 
         var lista = new List<GameObject>();
 
-        AdicionarHud(lista, "TextoObjetivo");
+
         AdicionarHud(lista, "TextoTempo");
 
         for (int i = 1; i <= 3; i++)

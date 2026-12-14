@@ -78,7 +78,6 @@ public class MoedasUI : MonoBehaviour
 
         // BUGFIX: só cria o texto de objetivo se ele realmente não existir
         // (antes a criação dependia de o contador ter sido encontrado).
-        if (textoObjetivo == null) textoObjetivo = CriarTextoDeObjetivo();
 
         MontarRelogioECombo();
         MontarPainelDeFimDeFase();
@@ -93,7 +92,6 @@ public class MoedasUI : MonoBehaviour
         if (gerenciador != null)
         {
             gerenciador.AoMudarPontos += AtualizarPontos;
-            gerenciador.AoMudarProgresso += AtualizarObjetivo;
             gerenciador.OnMoedasAlteradas += AtualizarMoedas;
             gerenciador.AoCompletarFase += MostrarFimDeFase;
             gerenciador.AoFalharFase += MostrarFalhaDeFase;
@@ -107,7 +105,6 @@ public class MoedasUI : MonoBehaviour
         if (gerenciador != null)
         {
             gerenciador.AoMudarPontos -= AtualizarPontos;
-            gerenciador.AoMudarProgresso -= AtualizarObjetivo;
             gerenciador.OnMoedasAlteradas -= AtualizarMoedas;
             gerenciador.AoCompletarFase -= MostrarFimDeFase;
             gerenciador.AoFalharFase -= MostrarFalhaDeFase;
@@ -136,7 +133,6 @@ public class MoedasUI : MonoBehaviour
             if (gerenciador != null)
             {
                 gerenciador.AoMudarPontos += AtualizarPontos;
-                gerenciador.AoMudarProgresso += AtualizarObjetivo;
                 gerenciador.OnMoedasAlteradas += AtualizarMoedas;
                 gerenciador.AoCompletarFase += MostrarFimDeFase;
                 gerenciador.AoFalharFase += MostrarFalhaDeFase;
@@ -160,7 +156,6 @@ public class MoedasUI : MonoBehaviour
 
         AtualizarContador(gerenciador.PontosAtuais, animar);
         AtualizarMoedas(gerenciador.Moedas);
-        AtualizarObjetivo();
         AtualizarRelogio();
         AtualizarTextoDoCombo();
     }
